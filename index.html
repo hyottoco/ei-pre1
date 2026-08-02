@@ -1,0 +1,3966 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>EI-pre1 2412</title>
+
+  <style>
+    :root{
+      --bd:#ddd; --bd-dark:#2a2f3a;
+      --bg:#fff; --fg:#111;
+      --muted:#666;
+      --card:#fff; --card-dark:#171a21;
+
+      --pill-pad-y:6px; --pill-pad-x:8px; --pill-radius:999px;
+      --btn-radius:12px;
+
+      /* 復習系 */
+      --review-bg:#f3f6fb; --review-bd:#cfd8e3; --review-fg:#334155;
+      --review-bg-hover:#e9eef7; --review-accent:#64748b;
+
+      /* wheel */
+      --wheel-item-h:44px;
+      --wheel-fade:rgba(255,255,255,0.9);
+      --wheel-fade-dark:rgba(15,17,21,0.85);
+    }
+
+    body{
+      font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+      margin:0; padding:5px;
+      background:var(--bg); color:var(--fg);
+      transition:background .2s ease,color .2s ease;
+    }
+
+    .card{
+      max-width:820px;
+      margin:0 auto;
+      padding:18px;
+      border:1px solid var(--bd);
+      border-radius:14px;
+      background:var(--card);
+      position:relative;
+      transition:background .2s ease,border-color .2s ease;
+    }
+
+    /* PC/iPad：縦長見え */
+    @media (min-width:768px){
+      .card{ max-width:300px; }
+    }
+
+    .page-title{
+      font-size:16px;
+      font-weight:700;
+      margin:0 0 12px;
+      text-align:center;
+      letter-spacing:.03em;
+      user-select:none;
+    }
+
+    /* 行レイアウト */
+    .row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .topbar-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* 共通UI（badge/pill/small） */
+    .badge,.pill,button.small{
+      font-size:16px;
+      line-height:1;
+      padding:var(--pill-pad-y) var(--pill-pad-x);
+      border-radius:var(--pill-radius);
+      border:1px solid var(--bd);
+      background:transparent;
+      color:inherit;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      white-space:nowrap;
+      transition:background .2s ease,border-color .2s ease,color .2s ease;
+    }
+    .pill{ cursor:pointer; }
+    button.small{ cursor:pointer; }
+    button.small:active{ transform:translateY(1px); }
+
+    button{
+      font-size:16px;
+      padding:10px 14px;
+      border-radius:var(--btn-radius);
+      border:1px solid var(--bd);
+      background:#fff;
+      color:#111;
+      cursor:pointer;
+      transition:background .2s ease,border-color .2s ease,color .2s ease;
+    }
+    button:active{ transform:translateY(1px); }
+
+    .primary{ font-weight:500; }
+    .danger{ border-color:#f2c; }
+    .toggle{ border-color:#88c; }
+    .pill.togglePill{ border-color:#88c; }
+
+    /* iPhoneダブルタップ拡大など抑制 */
+    button, label, .pill{
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+
+    /* 復習UI */
+    .reviewUI{
+      background:var(--review-bg);
+      border-color:var(--review-bd);
+      color:var(--review-fg);
+      border-radius:14px;
+    }
+    @media (hover:hover) and (pointer:fine){
+      .reviewUI:hover{ background:var(--review-bg-hover); }
+    }
+    @media (hover:none){
+      .reviewUI:hover{ background:var(--review-bg); }
+    }
+    .pressWhite:active{
+      background:#fff;
+      border-color:var(--review-bd);
+      color:var(--review-fg);
+    }
+
+    .pill input[type="checkbox"]{
+      width:18px; height:18px; margin:0;
+      accent-color:#88c;
+      transform:translateY(.5px);
+    }
+    .reviewUI input[type="checkbox"]{ accent-color:var(--review-accent); }
+    .pill .count{ opacity:.85; font-variant-numeric:tabular-nums; }
+
+    /* 1行目/2行目高さ調整 */
+    .topbar .badge,
+    .topbar-right button.small{
+      padding-top:12px; padding-bottom:12px;
+    }
+
+    /* 復習行 */
+    .reviewRow{
+      display:flex; align-items:center; gap:10px;
+      flex-wrap:nowrap;
+    }
+    .reviewRow-right{
+      margin-left:auto;
+      display:flex; align-items:center; gap:10px;
+    }
+    .reviewRow .pill,
+    .reviewRow button.small{
+      padding-top:12px; padding-bottom:12px;
+    }
+    @media (max-width:360px){
+      .reviewRow{ flex-wrap:wrap; }
+      .reviewRow-right{
+        width:100%;
+        justify-content:flex-end;
+        margin-left:0;
+      }
+    }
+
+    /* 範囲 + Auto + 現在No */
+    .rangeWrap{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr auto;
+      row-gap:6px;
+      column-gap:10px;
+    }
+    .rangeTop{ grid-column:1 / 3; display:contents; }
+    .rangeBadge{
+      grid-column:1;
+      width:fit-content;
+      justify-self:start;
+    }
+    #autoBtn{ grid-column:2; white-space:nowrap; }
+    .rangeNow{
+      grid-column:2;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding-left:2px;
+    }
+    @media (max-width:360px){
+      .rangeWrap{ grid-template-columns:1fr; }
+      #autoBtn, .rangeNow{ grid-column:1; }
+    }
+
+    .rangeInput{
+      width:3.5em;
+      padding:6px;
+      border:1px solid var(--bd);
+      border-radius:10px;
+      font-size:14px;
+      background:transparent;
+      color:inherit;
+      text-align:left;
+    }
+    .rangeInput::-webkit-outer-spin-button,
+    .rangeInput::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .rangeInput[type="number"]{ appearance:textfield; }
+
+    .word-no,.word-num-header{
+      font-size:14px;
+      font-weight:600;
+      color:var(--muted);
+      line-height:1;
+      user-select:none;
+    }
+
+    .displayArea{ min-height:155px; }
+    .word{ margin:18px 0 10px; line-height:1.1; word-break:break-word; }
+    .word-text{ font-size:30px; font-weight:400; }
+    .meaning{
+      font-size:20px;
+      margin:10px 0 0;
+      min-height:40px;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .btns{
+      display:flex;
+      gap:10px;
+      margin-top:16px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    #nextBtn{ width:100%; }
+
+    /* 復習リストに追加 */
+    .missBox{
+      display:none;
+      margin-top:12px;
+      padding:6px;
+      border:1px solid var(--bd);
+      border-radius:12px;
+      align-items:center;
+      gap:10px;
+      background:rgba(0,0,0,0.02);
+
+      width:100%;
+      box-sizing:border-box;
+      justify-content:center;
+      cursor:pointer;
+    }
+    .missBox.show{ display:flex; }
+    .missBox input{ width:22px; height:22px; margin:0; cursor:pointer; }
+    .missBox .label{ font-size:14px; user-select:none; white-space:nowrap; }
+
+    /* 探す行 */
+    .searchRow{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:nowrap;
+    }
+    .searchRow-right{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:nowrap;
+      min-width:0;
+    }
+    .searchRow > button,
+    .searchRow-right > button{ font-size:14px; }
+
+    /* 発音速度 */
+    .speedBox{
+      display:flex;
+      align-items:center;
+      gap:4px;
+      padding:8px;
+      border:1px solid var(--bd);
+      border-radius:999px;
+      background:transparent;
+      user-select:none;
+      width:fit-content;
+    }
+    .speedBox input[type="range"]{ width:48px; margin:0; }
+    .speedBox .val{
+      font-size:13px;
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+      opacity:.9;
+      min-width:2.0em;
+      text-align:right;
+    }
+
+    /* Auto時間 */
+    .autoTimeRow{
+      margin-top:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:nowrap;
+    }
+    .autoTimeBadge{
+      flex:0 0 auto;
+      width:fit-content;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:nowrap;
+      overflow:hidden;
+    }
+    .msInput{
+      width:2.5em;
+      padding:4px 8px;
+      border:1px solid var(--bd);
+      border-radius:10px;
+      font-size:14px;
+      background:transparent;
+      color:inherit;
+    }
+    .msInput::-webkit-outer-spin-button,
+    .msInput::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .msInput[type="number"]{ appearance:textfield; }
+    .miniLbl{ font-size:13px; opacity:.85; }
+    .unit{ font-size:12px; opacity:.75; }
+    button.small.miniBtn{
+      font-size:14px;
+      padding:6px 8px;
+      border-radius:999px;
+      line-height:1;
+      white-space:nowrap;
+    }
+
+    /* WakeLock badge */
+    .wakeBadge{
+      position:fixed;
+      top:calc(env(safe-area-inset-top) + 8px);
+      right:8px;
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--bd);
+      background:rgba(255,255,255,0.75);
+      user-select:none;
+      display:none;
+      z-index:99999;
+      align-items:center;
+      gap:8px;
+    }
+    .wakeBadge.show{ display:inline-flex; }
+    .wakeDot{ width:7px; height:7px; border-radius:999px; background:#999; }
+    .wakeDot.on{ background:#22c55e; }
+    .wakeDot.off{ background:#ef4444; }
+
+    /* ダーク */
+    body.dark{ background:#0f1115; color:#e9e9ea; }
+    body.dark .card{ background:var(--card-dark); border-color:var(--bd-dark); }
+    body.dark .badge,
+    body.dark button.small,
+    body.dark .pill{
+      border-color:var(--bd-dark);
+      background:rgba(255,255,255,0.03);
+      color:#d6d6d8;
+    }
+    body.dark button{
+      background:#1f2430;
+      border-color:var(--bd-dark);
+      color:#e9e9ea;
+    }
+    body.dark .rangeInput,
+    body.dark .msInput,
+    body.dark .speedBox{ border-color:var(--bd-dark); }
+    body.dark .word-num-header{ color:#aaa; }
+    body.dark .reviewUI{
+      background:rgba(255,255,255,0.06);
+      border-color:var(--bd-dark);
+      color:#e5e7eb;
+    }
+    body.dark .pressWhite:active{
+      background:rgba(255,255,255,0.16);
+      border-color:var(--bd-dark);
+      color:#e5e7eb;
+    }
+    body.dark .missBox{
+      border-color:var(--bd-dark);
+      background:rgba(255,255,255,0.03);
+    }
+    body.dark .wakeBadge{
+      border-color:var(--bd-dark);
+      background:rgba(0,0,0,0.25);
+    }
+
+    /* ===== wheel modal ===== */
+    .modalOverlay{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.35);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
+      z-index:9999;
+    }
+    .modalOverlay.show{ display:flex; }
+
+    .modalSheet{
+      width:min(500px,100%);
+      border-radius:18px;
+      border:1px solid var(--bd);
+      background:#fff;
+      color:#111;
+      box-shadow:0 12px 40px rgba(0,0,0,.18);
+      overflow:hidden;
+      transform:translateY(8px);
+      animation:sheetIn .16s ease-out forwards;
+      max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+      overflow:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    @keyframes sheetIn{ to{ transform:translateY(0); } }
+    body.dark .modalSheet{
+      background:#171a21;
+      color:#e9e9ea;
+      border-color:var(--bd-dark);
+      box-shadow:0 12px 40px rgba(0,0,0,.35);
+    }
+
+    .modalHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:6px 12px;
+      border-bottom:1px solid var(--bd);
+      gap:10px;
+    }
+    body.dark .modalHeader{ border-bottom-color:var(--bd-dark); }
+    .modalTitle{
+      font-size:14px;
+      font-weight:700;
+      letter-spacing:.02em;
+      opacity:.95;
+      user-select:none;
+    }
+    .mini{
+      font-size:14px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--bd);
+      background:transparent;
+      color:inherit;
+      cursor:pointer;
+    }
+    body.dark .mini{
+      border-color:var(--bd-dark);
+      background:rgba(255,255,255,0.03);
+    }
+
+    .wheelSearchRow{
+      display:flex;
+      gap:8px;
+      padding:6px;
+      border-bottom:1px solid var(--bd);
+    }
+    body.dark .wheelSearchRow{ border-bottom-color:var(--bd-dark); }
+
+    .wheelSearch{
+      flex:1;
+      border:1px solid var(--bd);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      background:transparent;
+      color:inherit;
+      outline:none;
+    }
+    body.dark .wheelSearch{ border-color:var(--bd-dark); }
+
+    .wheelArea{ position:relative; padding:12px 12px 2px; }
+    .wheelViewport{
+      position:relative;
+      height:calc(var(--wheel-item-h) * 7);
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      scroll-snap-type:y mandatory;
+      overscroll-behavior:contain;
+      border-radius:16px;
+      border:1px solid var(--bd);
+      background:rgba(0,0,0,0.02);
+      touch-action:pan-y;
+    }
+    body.dark .wheelViewport{
+      border-color:var(--bd-dark);
+      background:rgba(255,255,255,0.03);
+    }
+    .wheelFadeTop,.wheelFadeBottom{
+      pointer-events:none;
+      position:absolute;
+      left:12px; right:12px;
+      height:44px;
+      z-index:2;
+    }
+    .wheelFadeTop{ top:12px; background:linear-gradient(to bottom,var(--wheel-fade),rgba(255,255,255,0)); }
+    .wheelFadeBottom{ bottom:2px; background:linear-gradient(to top,var(--wheel-fade),rgba(255,255,255,0)); }
+    body.dark .wheelFadeTop{ background:linear-gradient(to bottom,var(--wheel-fade-dark),rgba(15,17,21,0)); }
+    body.dark .wheelFadeBottom{ background:linear-gradient(to top,var(--wheel-fade-dark),rgba(15,17,21,0)); }
+
+    .wheelList{ padding:calc(var(--wheel-item-h)*3) 0; margin:0; list-style:none; }
+    .wheelItem{
+      height:var(--wheel-item-h);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      scroll-snap-align:center;
+      user-select:none;
+      padding:0 14px;
+    }
+    .wheelItemInner{
+      width:100%;
+      max-width:92%;
+      text-align:left;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid transparent;
+      line-height:1.15;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+      display:grid;
+      grid-template-columns:3.2em 1fr;
+      column-gap:10px;
+      align-items:center;
+    }
+    .wheelItemInner .num{
+      font-size:12px;
+      opacity:.70;
+      font-variant-numeric:tabular-nums;
+      user-select:none;
+    }
+    .wheelItemInner .main{ font-size:18px; font-weight:500; }
+    .wheelItemInner .ja{
+      display:block;
+      font-size:12px;
+      opacity:.70;
+      margin-top:2px;
+      line-height:1.2;
+    }
+    .wheelItem.isActive .wheelItemInner{
+      border-color:rgba(100,116,139,0.25);
+      background:rgba(100,116,139,0.06);
+    }
+
+    .wheelHint{
+      font-size:12px;
+      opacity:.75;
+      padding:0 12px 10px;
+      user-select:none;
+      min-height:1.2em;
+    }
+    .wheelFooter{
+      display:flex;
+      gap:10px;
+      padding:8px;
+      border-top:1px solid var(--bd);
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    body.dark .wheelFooter{ border-top-color:var(--bd-dark); }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1 id="pageTitle" class="page-title"></h1>
+
+    <div class="topbar">
+      <div class="badge" id="progress">0 / 0</div>
+      <div class="topbar-right">
+        <button id="resetBtn" class="small reviewUI" type="button">Reset</button>
+        <button class="small reviewUI pressWhite" id="clearWrongBtn" type="button">復習Reset</button>
+      </div>
+    </div>
+
+    <div class="row reviewRow">
+      <label class="pill togglePill reviewUI" for="wrongOnlyToggle">
+        <input type="checkbox" id="wrongOnlyToggle" />
+        復習 <span class="count" id="wrongCount">(0)</span>
+      </label>
+
+      <div class="reviewRow-right">
+        <button class="small toggle" id="audioToggle" type="button">🔊</button>
+        <button class="small toggle" id="themeToggle" type="button">🌙</button>
+        <button class="small toggle" id="orderToggle" type="button">🔀</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="rangeWrap">
+        <div class="rangeTop">
+          <label class="badge rangeBadge">
+            No
+            <input id="rangeFrom" class="rangeInput" type="number" min="1">
+            〜
+            <input id="rangeTo" class="rangeInput" type="number" min="1">
+          </label>
+
+          <button class="small toggle" id="autoBtn" type="button">▶︎ Auto</button>
+        </div>
+
+        <div class="rangeNow">
+          <span class="word-no">No</span>
+          <span id="wordNumHeader" class="word-num-header"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="displayArea">
+      <div class="word">
+        <span class="word-text" id="wordText">（reading…）</span>
+      </div>
+      <div class="meaning" id="meaning"></div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="nextBtn" type="button">はじめる</button>
+    </div>
+
+    <label class="missBox reviewUI" id="missBox">
+      <input type="checkbox" id="missToggle">
+      <span class="label">復習リストに追加</span>
+    </label>
+
+    <div class="btns searchRow">
+      <button id="wheelOpenBtn" type="button">🎡 探す</button>
+
+      <div class="searchRow-right">
+        <div class="speedBox" title="発音速度を調整します">
+          <input id="rateRange" type="range" min="0.6" max="1.2" step="0.1" value="1.0" />
+          <span id="rateLabel" class="val">1.0x</span>
+        </div>
+
+        <button id="speakBtn" type="button">🔊 発音</button>
+      </div>
+    </div>
+
+    <div class="row autoTimeRow">
+      <div class="badge autoTimeBadge">
+        ▶︎
+        <span class="miniLbl">英</span>
+        <input id="autoEnMs" class="msInput" type="number" min="200" max="9999" step="100">
+        <span class="unit">ms</span>
+        <span class="unit">:</span>
+        <span class="miniLbl">日</span>
+        <input id="autoJaMs" class="msInput" type="number" min="200" max="9999" step="100">
+        <span class="unit">ms</span>
+      </div>
+      <button class="small miniBtn reviewUI pressWhite" id="autoTimeResetBtn" type="button">初期値</button>
+    </div>
+
+    <div class="wakeBadge" id="wakeBadge" title="Auto中はスリープしにくくします（対応ブラウザのみ）">
+      <span class="wakeDot off" id="wakeDot"></span>
+      <span id="wakeText">Wake: OFF</span>
+    </div>
+  </div>
+
+  <!-- 🎡 モーダル -->
+  <div class="modalOverlay" id="wheelOverlay" aria-hidden="true">
+    <div class="modalSheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+      <div class="modalHeader">
+        <div class="modalTitle" id="wheelTitle">🎡 単語検索（英or日）</div>
+        <button class="mini" id="wheelCloseBtn" type="button">閉じる</button>
+      </div>
+
+      <div class="wheelSearchRow">
+        <input class="wheelSearch" id="wheelSearchInput" type="search" placeholder="キーワード検索" autocomplete="off" />
+        <button class="mini" id="wheelClearSearchBtn" type="button">クリア</button>
+      </div>
+
+      <div class="wheelArea">
+        <div class="wheelFadeTop"></div>
+        <div class="wheelFadeBottom"></div>
+
+        <div class="wheelViewport" id="wheelViewport">
+          <ul class="wheelList" id="wheelList"></ul>
+        </div>
+      </div>
+
+      <div class="wheelHint" id="wheelHint"></div>
+
+      <div class="wheelFooter">
+        <button class="mini" id="wheelJumpBtn" type="button">この単語へ移動</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   VOCAB（あなたのデータに置換）
+========================= */
+const VOCAB = [
+  { en: "vulnerable", ja: "傷つきやすい／もろい／弱い立場の" },
+  { en: "heed", ja: "注意を払う／気をつける" },
+  { en: "bystander", ja: "傍観者／居合わせた人" },
+  { en: "congestion", ja: "混雑／渋滞" },
+  { en: "discard", ja: "捨てる／処分する" },
+  { en: "blaze", ja: "炎／燃えさかる火／燃え立つ" },
+  { en: "clumsy", ja: "不器用な／ぎこちない" },
+  { en: "eliminate", ja: "取り除く／排除する" },
+  { en: "acknowledge", ja: "認める／感謝する" },
+  { en: "edible", ja: "食用に適した／食べられる" },
+  { en: "cultivate", ja: "耕す／栽培する／育てる・磨く" },
+  { en: "overdue", ja: "期限を過ぎた／延滞した" },
+  { en: "enrollment", ja: "登録／入学・入会（者数）" },
+  { en: "enlist", ja: "入隊する／協力を求める・得る" },
+  { en: "anarchy", ja: "無政府状態／混乱状態" },
+  { en: "reluctant", ja: "気が進まない／しぶしぶの" },
+  { en: "fragile", ja: "壊れやすい／もろい／か弱い" },
+  { en: "evaluate", ja: "評価する／見積もる" },
+  { en: "resume", ja: "再開する／履歴書（レジュメ）" },
+  { en: "weary", ja: "疲れ果てた／うんざりした" },
+  { en: "custody", ja: "拘留／身柄の保護／親権" },
+  { en: "coalition", ja: "連立／同盟" },
+  { en: "tranquil", ja: "静かな／穏やかな" },
+  { en: "enforce", ja: "施行する／実行させる／強制する" },
+  { en: "disguise", ja: "変装させる／偽る／変装" },
+  { en: "surplus", ja: "余り／余剰" },
+  { en: "petition", ja: "嘆願（書）／要望書／嘆願する" },
+  { en: "habitual", ja: "習慣的な／常習の" },
+  { en: "vacant", ja: "空いている／空席の／空室の" },
+  { en: "daring", ja: "大胆な／思い切った" },
+  { en: "thrive", ja: "繁栄する／うまくやる／すくすく育つ" },
+  { en: "compartment", ja: "区画／仕切られた部分" },
+  { en: "accelerate", ja: "加速する／速度を上げる" },
+  { en: "descendant", ja: "子孫／後裔" },
+  { en: "decay", ja: "腐る／衰退する／腐敗・衰退" },
+  { en: "refine", ja: "洗練する／精製する" },
+  { en: "swell", ja: "膨らむ／増大する" },
+  { en: "segment", ja: "部分／区分／一片" },
+  { en: "bribe", ja: "賄賂／賄賂を送る" },
+  { en: "obsessed", ja: "取りつかれた／頭がいっぱいの" },
+  { en: "uphold", ja: "支持する／維持する" },
+  { en: "overthrow", ja: "転覆させる／打倒する" },
+  { en: "itinerary", ja: "旅程／行程表" },
+  { en: "faint", ja: "かすかな／気絶する／気絶" },
+  { en: "explicit", ja: "明白な／はっきり述べられた" },
+  { en: "lenient", ja: "寛大な／甘い" },
+  { en: "contemplate", ja: "熟考する／じっと考える" },
+  { en: "presume", ja: "推定する／～と思い込む" },
+  { en: "bulky", ja: "かさばる／大きくて扱いにくい" },
+  { en: "concede", ja: "認める／譲歩する" },
+  { en: "shrug", ja: "肩をすくめる" },
+  { en: "reconstruct", ja: "再建する／復元する" },
+  { en: "barricade", ja: "バリケード／障害物でふさぐ" },
+  { en: "extravagant", ja: "浪費する／ぜいたくな／大げさな" },
+  { en: "reconcile", ja: "和解させる／調和させる" },
+  { en: "exempt", ja: "免除された／免除する" },
+  { en: "stroll", ja: "ぶらぶら歩く／散歩する／散歩" },
+  { en: "notorious", ja: "悪名高い／評判の悪い" },
+  { en: "enhance", ja: "高める／強化する" },
+  { en: "signify", ja: "意味する／示す" },
+  { en: "hectic", ja: "非常に忙しい／慌ただしい" },
+  { en: "vivid", ja: "鮮やかな／生き生きとした" },
+  { en: "intact", ja: "無傷の／完全なままの" },
+  { en: "conform", ja: "従う／一致する／順応する" },
+  { en: "sway", ja: "揺れる／揺らす／影響を与える" },
+  { en: "hasty", ja: "早まった／軽率な／急いだ" },
+  { en: "rotate", ja: "回転する／交代でする" },
+  { en: "decisive", ja: "決定的な／断固とした" },
+  { en: "trivial", ja: "ささいな／取るに足らない" },
+  { en: "detain", ja: "拘留する／引き止める" },
+  { en: "vicious", ja: "残忍な／悪質な／悪意のある" },
+  { en: "revolve", ja: "回転する／巡る" },
+  { en: "summon", ja: "召喚する／呼び出す／呼び集める" },
+  { en: "corrupt", ja: "堕落した／腐敗した／買収する" },
+  { en: "spontaneous", ja: "自発的な／自然に起こる" },
+  { en: "stale", ja: "古くなった／鮮度の落ちた／マンネリの" },
+  { en: "proclaim", ja: "宣言する／公表する" },
+  { en: "cherish", ja: "大事にする／胸に抱く" },
+  { en: "fictitious", ja: "架空の／偽りの" },
+  { en: "rash", ja: "軽率な／早まった／発疹" },
+  { en: "serene", ja: "穏やかな／静かな" },
+  { en: "ransom", ja: "身代金／身代金を払って解放する" },
+  { en: "witty", ja: "機知に富んだ／気の利いた" },
+  { en: "thaw", ja: "解ける／雪解けする／解凍する" },
+  { en: "adequate", ja: "十分な／適切な" },
+  { en: "minor", ja: "ささいな／重要でない／未成年者" },
+  { en: "obstacle", ja: "障害／妨げ" },
+  { en: "mandatory", ja: "義務的な／強制の" },
+  { en: "nutritious", ja: "栄養のある" },
+  { en: "impractical", ja: "非現実的な／実用的でない" },
+  { en: "optimistic", ja: "楽観的な" },
+  { en: "perspective", ja: "観点／見方／遠近法" },
+  { en: "tackle", ja: "取り組む／タックルする" },
+  { en: "merit", ja: "長所／功績／価値" },
+  { en: "halt", ja: "停止する／止める／停止" },
+  { en: "designate", ja: "指名する／指定する" },
+  { en: "bankrupt", ja: "破産した／破産者" },
+  { en: "abundant", ja: "豊富な／たくさんの" },
+  { en: "exceptional", ja: "例外的な／非常に優れた" },
+  { en: "integrate", ja: "統合する／溶け込ませる" },
+  { en: "assess", ja: "評価する／査定する" },
+  { en: "raid", ja: "急襲／ガサ入れ／急襲する" },
+  { en: "betray", ja: "裏切る／漏らす" },
+  { en: "altitude", ja: "高度／標高" },
+  { en: "offset", ja: "相殺する／埋め合わせる" },
+  { en: "discontent", ja: "不満／不満な" },
+  { en: "inefficient", ja: "非効率的な" },
+  { en: "unanimously", ja: "満場一致で／全会一致で" },
+  { en: "prestigious", ja: "名声のある／権威ある" },
+  { en: "complication", ja: "合併症／厄介な問題・複雑化" },
+  { en: "milestone", ja: "画期的な出来事／重要な節目" },
+  { en: "portray", ja: "描写する／描く／演じる" },
+  { en: "fatality", ja: "死亡者／死亡事故" },
+  { en: "tempting", ja: "魅力的な／誘惑的な" },
+  { en: "inmate", ja: "収容者／囚人・入院患者など" },
+  { en: "detour", ja: "回り道／迂回路" },
+  { en: "dedicated", ja: "献身的な／専用の" },
+  { en: "relic", ja: "遺物／名残／遺跡" },
+  { en: "compulsory", ja: "義務的な／強制の" },
+  { en: "dehydration", ja: "脱水（症）" },
+  { en: "liberate", ja: "解放する／自由にする" },
+  { en: "perilous", ja: "危険な／危険に満ちた" },
+  { en: "biographical", ja: "伝記の／伝記的な" },
+  { en: "filthy", ja: "汚い／不潔な" },
+  { en: "accord", ja: "一致／合意／与える／一致する" },
+  { en: "binding", ja: "拘束力のある／縛る" },
+  { en: "comply", ja: "従う／応じる" },
+  { en: "stunned", ja: "ぼう然とした／ショックを受けた" },
+  { en: "invalid", ja: "無効な／病弱な・病人" },
+  { en: "intruder", ja: "侵入者" },
+  { en: "unveil", ja: "明らかにする／公開する／ベールを取る" },
+  { en: "tedious", ja: "退屈な／長くてうんざりする" },
+  { en: "clarify", ja: "明らかにする／はっきりさせる" },
+  { en: "commend", ja: "ほめる／称賛する／推薦する" },
+  { en: "intrigued", ja: "好奇心をそそられた／興味津々の" },
+  { en: "wither", ja: "しおれる／弱まる・しぼむ" },
+  { en: "escort", ja: "護衛（する）／付き添い" },
+  { en: "scarcity", ja: "不足／欠乏" },
+  { en: "precision", ja: "正確さ／精度" },
+  { en: "gulp", ja: "ごくりと飲む／息をのむ" },
+  { en: "interrogate", ja: "尋問する／問いただす" },
+  { en: "composed", ja: "落ち着いた／平静な" },
+  { en: "vocation", ja: "天職／職業への適性・使命感" },
+  { en: "correlation", ja: "相関関係" },
+  { en: "obsolete", ja: "時代遅れの／廃れた" },
+  { en: "skeptical", ja: "懐疑的な／疑い深い" },
+  { en: "unwittingly", ja: "知らず知らずに／無意識に" },
+  { en: "abridged", ja: "要約版の／短縮された" },
+  { en: "irresistible", ja: "抵抗できないほど魅力的な" },
+  { en: "correspondence", ja: "文通／往復書簡／一致・対応" },
+  { en: "destined", ja: "運命づけられた／～行きの" },
+  { en: "perish", ja: "死ぬ／滅びる" },
+  { en: "expire", ja: "期限が切れる／失効する" },
+  { en: "spacious", ja: "広々とした" },
+  { en: "transmit", ja: "送る／伝える・伝送する" },
+  { en: "encounter", ja: "出会う／直面する／出会い" },
+  { en: "conventional", ja: "従来型の／慣習的な" },
+  { en: "lease", ja: "賃貸借契約／賃貸する" },
+  { en: "division", ja: "分割／区分／部門" },
+  { en: "strain", ja: "負担／緊張／（植物・動物の）系統・種類" },
+  { en: "administer", ja: "管理する／運営する／（薬を）投与する" },
+  { en: "notify", ja: "通知する／知らせる" },
+  { en: "transplant", ja: "移植する／移植" },
+  { en: "certify", ja: "証明する／認定する" },
+  { en: "assumption", ja: "仮定／前提／思い込み" },
+  { en: "provoke", ja: "引き起こす／怒らせる／刺激する" },
+  { en: "literacy", ja: "読み書き能力／識字" },
+  { en: "retreat", ja: "退却する／後退する／静養・研修の合宿" },
+  { en: "novelty", ja: "目新しさ／珍しいもの・新奇な商品" },
+  { en: "exclusive", ja: "排他的な／独占的な／高級な" },
+  { en: "mimic", ja: "まねる／模倣する" },
+  { en: "resent", ja: "憤慨する／腹を立てる" },
+  { en: "prejudice", ja: "偏見／先入観" },
+  { en: "seize", ja: "つかむ／押収する／差し押さえる" },
+  { en: "divine", ja: "神の／神聖な／見抜く・予見する" },
+  { en: "incorporate", ja: "組み込む／法人化する／取り入れる" },
+  { en: "surpass", ja: "上回る／超える" },
+  { en: "impulse", ja: "衝動／刺激" },
+  { en: "biased", ja: "偏った／偏見をもった" },
+  { en: "barren", ja: "不毛の／実りのない" },
+  { en: "inflict", ja: "（苦痛・損害などを）与える／負わせる" },
+  { en: "blockade", ja: "封鎖／封鎖する" },
+  { en: "clutch", ja: "ぎゅっとつかむ／しっかり握る" },
+  { en: "refuge", ja: "避難所／保護" },
+  { en: "demote", ja: "降格させる／格下げする" },
+  { en: "fragrant", ja: "よい香りの／芳香のある" },
+  { en: "mingle", ja: "混ざる／人と打ち解けて交わる" },
+  { en: "temperament", ja: "気質／気性" },
+  { en: "stubborn", ja: "頑固な／しつこい" },
+  { en: "unfold", ja: "広げる／展開する／明らかになる" },
+  { en: "formulate", ja: "明確に述べる／立案する・まとめる" },
+  { en: "contemporary", ja: "現代の／同時代の／同時代の人" },
+  { en: "redundant", ja: "余分な／冗長な／（英）解雇された" },
+  { en: "obstruct", ja: "妨害する／ふさぐ" },
+  { en: "guardian", ja: "保護者／後見人" },
+  { en: "token", ja: "しるし／象徴／（小額の）商品券・トークン" },
+  { en: "omit", ja: "省く／抜かす" },
+  { en: "conclusive", ja: "決定的な／最終的な" },
+  { en: "obedient", ja: "従順な／言うことをよく聞く" },
+  { en: "sacred", ja: "神聖な／かけがえのない" },
+  { en: "testify", ja: "証言する／証明する" },
+  { en: "affluent", ja: "裕福な／豊かな" },
+  { en: "transparent", ja: "透明な／見え透いた・明白な" },
+  { en: "ration", ja: "一定量に配給する／配給量" },
+  { en: "cozy", ja: "居心地のよい／こぢんまりした" },
+  { en: "brutal", ja: "残酷な／ひどく厳しい" },
+  { en: "inventive", ja: "創意に富んだ／発明好きの" },
+  { en: "sober", ja: "しらふの／真面目な・冷静な" },
+  { en: "privilege", ja: "特権／特典" },
+  { en: "trespass", ja: "不法侵入する／侵害する" },
+  { en: "procession", ja: "行列／進行" },
+  { en: "vain", ja: "うぬぼれの強い／むなしい・無駄な" },
+  { en: "confer", ja: "授与する／協議する" },
+  { en: "deceive", ja: "だます／欺く" },
+  { en: "allegation", ja: "申し立て／主張（特に根拠の薄い）" },
+  { en: "affiliate", ja: "提携させる／系列会社・支部" },
+  { en: "prolong", ja: "延長する／長引かせる" },
+  { en: "overhaul", ja: "徹底的に見直す・整備する／総点検" },
+  { en: "deduct", ja: "差し引く／控除する" },
+  { en: "feasible", ja: "実行可能な／実現できる" },
+  { en: "mercy", ja: "慈悲／情け／容赦" },
+  { en: "oppress", ja: "抑圧する／圧迫する" },
+  { en: "entrust", ja: "任せる／委ねる" },
+  { en: "sturdy", ja: "頑丈な／たくましい" },
+  { en: "cynical", ja: "冷笑的な／皮肉な・ひねくれた" },
+  { en: "conspire", ja: "共謀する／陰謀を企てる" },
+  { en: "exert", ja: "働かせる／行使する／努力を尽くす" },
+  { en: "grumble", ja: "不平を言う／ぶつぶつ文句を言う" },
+  { en: "prosecute", ja: "起訴する／訴追する" },
+  { en: "delegate", ja: "代表者／代理人／委任する" },
+  { en: "tremble", ja: "震える／おびえる" },
+  { en: "earnest", ja: "まじめな／真剣な" },
+  { en: "generate", ja: "生み出す／発生させる" },
+  { en: "threaten", ja: "脅す／～のおそれがある" },
+  { en: "boost", ja: "押し上げる／増加させる／後押し" },
+  { en: "donate", ja: "寄付する／提供する" },
+  { en: "evolve", ja: "進化する／発展させる" },
+  { en: "interact", ja: "相互作用する／交流する" },
+  { en: "predator", ja: "捕食動物／略奪者" },
+  { en: "capacity", ja: "容量／能力／収容人数" },
+  { en: "mainstream", ja: "主流（の）" },
+  { en: "accommodate", ja: "収容する／（人の希望などに）応じる・便宜を図る" },
+  { en: "expertise", ja: "専門知識／専門技術" },
+  { en: "graze", ja: "草を食べる／草を食べさせる／（皮膚を）かすり傷にする" },
+  { en: "erupt", ja: "噴火する／勃発する" },
+  { en: "withstand", ja: "耐える／持ちこたえる" },
+  { en: "fascination", ja: "魅了／強い関心・魅力" },
+  { en: "classify", ja: "分類する／機密扱いにする" },
+  { en: "alternate", ja: "交互の／代わりの／交替する" },
+  { en: "fundamental", ja: "基本的な／根本的な／基本" },
+  { en: "venue", ja: "会場／開催地" },
+  { en: "optional", ja: "任意の／選択の" },
+  { en: "validity", ja: "有効性／妥当性" },
+  { en: "leak", ja: "漏れる／漏らす／漏れ" },
+  { en: "considerate", ja: "思いやりのある／気配りのできる" },
+  { en: "outweigh", ja: "～より重い／～より重要・有利である" },
+  { en: "wholesale", ja: "卸売り（の）／大規模な" },
+  { en: "withdraw", ja: "引き出す／撤退する／取り下げる" },
+  { en: "dock", ja: "波止場／埠頭／ドックに入れる" },
+  { en: "deceased", ja: "亡くなった／故人" },
+  { en: "recruitment", ja: "募集／採用活動" },
+  { en: "adaptation", ja: "適応／脚色・翻案" },
+  { en: "prime", ja: "最も重要な／最良の／準備させる" },
+  { en: "faculty", ja: "（大学の）学部／教職員／能力" },
+  { en: "objective", ja: "目的／目標／客観的な" },
+  { en: "artifact", ja: "人工遺物／工芸品／人工物" },
+  { en: "verbal", ja: "言葉の／口頭の" },
+  { en: "endeavor", ja: "努力／試み／努力する" },
+  { en: "devoted", ja: "献身的な／熱心な" },
+  { en: "diploma", ja: "卒業証書／学位・資格証書" },
+  { en: "dictate", ja: "書き取らせる／命令する／決定づける" },
+  { en: "compensate", ja: "補償する／埋め合わせる" },
+  { en: "urgency", ja: "緊急性／切迫感" },
+  { en: "sneak", ja: "こそこそ行く／盗む／こそこそした人" },
+  { en: "heap", ja: "山／山積み／積み上げる" },
+  { en: "ethical", ja: "倫理的な／道徳上の" },
+  { en: "consensus", ja: "総意／合意" },
+  { en: "sentimental", ja: "感傷的な／情にもろい" },
+  { en: "apparent", ja: "明らかな／見かけ上の" },
+  { en: "subsidize", ja: "補助金を与える／助成する" },
+  { en: "captive", ja: "捕らわれの／捕虜・捕獲されたもの" },
+  { en: "applaud", ja: "拍手する／称賛する" },
+  { en: "forthcoming", ja: "今度の／来たる／率直な" },
+  { en: "trigger", ja: "引き金／きっかけ／引き起こす" },
+  { en: "deficit", ja: "赤字／不足" },
+  { en: "stain", ja: "汚れ／染み／汚す・染める" },
+  { en: "oversight", ja: "見落とし／監督" },
+  { en: "defendant", ja: "被告" },
+  { en: "fragment", ja: "破片／断片／砕ける" },
+  { en: "disastrous", ja: "壊滅的な／悲惨な" },
+  { en: "invoice", ja: "請求書" },
+  { en: "elevate", ja: "持ち上げる／昇格させる／高める" },
+  { en: "irrigate", ja: "灌漑する／水を引く" },
+  { en: "nuisance", ja: "迷惑な人・物／厄介者" },
+  { en: "dejected", ja: "落胆した／意気消沈した" },
+  { en: "consecutive", ja: "連続した／連続の" },
+  { en: "wretched", ja: "みじめな／ひどく不快な" },
+  { en: "distort", ja: "歪める／ねじ曲げる" },
+  { en: "verify", ja: "確認する／検証する" },
+  { en: "punctuality", ja: "時間厳守／時間に正確なこと" },
+  { en: "courtesy", ja: "礼儀正しさ／丁寧さ／好意" },
+  { en: "foe", ja: "敵／仇" },
+  { en: "crooked", ja: "曲がった／不正直な" },
+  { en: "famine", ja: "飢饉／極度の食糧不足" },
+  { en: "waver", ja: "揺らぐ／迷う" },
+  { en: "indebted", ja: "恩義がある／借金がある" },
+  { en: "indifferent", ja: "無関心な／どうでもよいと思っている" },
+  { en: "gracious", ja: "親切な／上品な・優雅な" },
+  { en: "unwarranted", ja: "不当な／根拠のない" },
+  { en: "refrain", ja: "（～を）差し控える／控える" },
+  { en: "foresight", ja: "先見の明／洞察力" },
+  { en: "consolidate", ja: "統合する／強化する・固める" },
+  { en: "botanical", ja: "植物の／植物学の" },
+  { en: "axis", ja: "軸／中心線" },
+  { en: "inscription", ja: "銘文／刻まれた文字" },
+  { en: "minute", ja: "非常に小さい・細かい／分" },
+  { en: "archive", ja: "公文書保管所／アーカイブ・記録" },
+  { en: "ascent", ja: "上昇／登り／登山" },
+  { en: "abruptly", ja: "突然に／不意に" },
+  { en: "proficient", ja: "熟達した／堪能な" },
+  { en: "dispense", ja: "分配する／（withと）～なしで済ます" },
+  { en: "eloquent", ja: "雄弁な／説得力のある" },
+  { en: "vandalize", ja: "器物を故意に破損する・落書きする" },
+  { en: "mediocre", ja: "平凡な／並みの" },
+  { en: "outgoing", ja: "社交的な／外向的な／退任する" },
+  { en: "plunge", ja: "突っ込む／急落する／飛び込み" },
+  { en: "stern", ja: "厳しい／いかめしい" },
+  { en: "insistent", ja: "しつこく主張する／強く求める" },
+  { en: "frailty", ja: "弱さ／もろさ／欠点" },
+  { en: "outsmart", ja: "出し抜く／～より賢く立ち回る" },
+  { en: "casualty", ja: "死傷者／（事故・戦争の）犠牲者" },
+  { en: "narrative", ja: "物語／話／物語的な" },
+  { en: "bewilder", ja: "当惑させる／混乱させる" },
+  { en: "void", ja: "空（から）の／無効の／空虚／欠如" },
+  { en: "hinder", ja: "妨げる／阻む" },
+  { en: "perpetual", ja: "絶え間ない／永続する" },
+  { en: "phobia", ja: "恐怖症／強い嫌悪" },
+  { en: "sibling", ja: "きょうだい" },
+  { en: "orphan", ja: "孤児／孤児にする" },
+  { en: "elaborate", ja: "手の込んだ／念入りな／詳しく述べる" },
+  { en: "autograph", ja: "サイン／自筆／サインする" },
+  { en: "envelop", ja: "包む／包み込む" },
+  { en: "prevail", ja: "普及する／勝る・打ち勝つ" },
+  { en: "gratuity", ja: "心づけ／チップ／退職金" },
+  { en: "startle", ja: "びっくりさせる／驚かす" },
+  { en: "outcast", ja: "のけ者／追放された人" },
+  { en: "stagger", ja: "よろめく／ぐらつかせる／愕然とさせる" },
+  { en: "resolute", ja: "断固とした／固い決意の" },
+  { en: "dread", ja: "ひどく恐れる／恐怖・不安" },
+  { en: "fabricate", ja: "でっち上げる／製造する" },
+  { en: "compression", ja: "圧縮／圧迫" },
+  { en: "hysterical", ja: "ヒステリックな／我を忘れたような" },
+  { en: "buzz", ja: "ブンブンいう音／うわさ話／ざわめき" },
+  { en: "chatter", ja: "ぺちゃくちゃしゃべる／おしゃべり" },
+  { en: "dodge", ja: "素早く避ける／ごまかす／回避" },
+  { en: "tickle", ja: "くすぐる／（興味などを）そそる" },
+  { en: "integral", ja: "不可欠な／完全な" },
+  { en: "adverse", ja: "不利な／好ましくない／逆の" },
+  { en: "dismal", ja: "陰鬱な／お粗末な・ひどい" },
+  { en: "contagious", ja: "伝染性の／感染しやすい／（感情などが）うつりやすい" },
+  { en: "fusion", ja: "融合／合体" },
+  { en: "exile", ja: "追放／亡命者／追放する" },
+  { en: "clerical", ja: "事務の／聖職者の" },
+  { en: "nurture", ja: "育てる／養育する／育成" },
+  { en: "finite", ja: "有限の" },
+  { en: "simultaneous", ja: "同時の／同時に起こる" },
+  { en: "charitable", ja: "慈善の／寛大な" },
+  { en: "strive", ja: "努力する／奮闘する" },
+  { en: "materialistic", ja: "物質主義の／拝金主義の" },
+  { en: "humidity", ja: "湿度／湿気" },
+  { en: "touchy", ja: "神経質な／怒りっぽい／デリケートな" },
+  { en: "apprentice", ja: "見習い／徒弟" },
+  { en: "eccentric", ja: "風変わりな／奇妙な／変わり者" },
+  { en: "reputable", ja: "評判の良い／信頼できる" },
+  { en: "pious", ja: "敬虔な／信心深い／もっともらしい" },
+  { en: "scrub", ja: "ごしごし洗う／こする" },
+  { en: "shatter", ja: "粉々にする／打ち砕く" },
+  { en: "detach", ja: "切り離す／分離する" },
+  { en: "underlying", ja: "根本的な／根底にある／下にある" },
+  { en: "treacherous", ja: "裏切りの／危険な・油断ならない" },
+  { en: "instill", ja: "徐々に教え込む／染み込ませる" },
+  { en: "growl", ja: "うなる／うなり声をあげる" },
+  { en: "entangle", ja: "もつれさせる／巻き込む" },
+  { en: "convince", ja: "納得させる／確信させる" },
+  { en: "habitat", ja: "生息地／生育環境" },
+  { en: "ensure", ja: "保証する／確実にする" },
+  { en: "adopt", ja: "採用する／養子にする" },
+  { en: "emission", ja: "放出／排出（物）" },
+  { en: "ingredient", ja: "材料／成分" },
+  { en: "excessive", ja: "過度の／行き過ぎた" },
+  { en: "drawback", ja: "欠点／不利な点／障害" },
+  { en: "abandon", ja: "見捨てる／放棄する" },
+  { en: "drought", ja: "干ばつ／ひどい水不足" },
+  { en: "remote", ja: "遠く離れた／へんぴな／（可能性が）わずかな" },
+  { en: "inquiry", ja: "問い合わせ／調査・取り調べ" },
+  { en: "endangered", ja: "絶滅の危機にある／絶滅危惧の" },
+  { en: "combat", ja: "戦闘／闘い／戦う・防ぐ" },
+  { en: "resistant", ja: "抵抗力のある／～に強い" },
+  { en: "conservation", ja: "保護／保存（環境・資源などの）" },
+  { en: "infectious", ja: "伝染性の／感染力のある" },
+  { en: "controversial", ja: "物議をかもす／論争の的となる" },
+  { en: "resort", ja: "行楽地・保養地／（to～で）～に訴える・頼る" },
+  { en: "transform", ja: "変形させる／一変させる" },
+  { en: "brochure", ja: "パンフレット／小冊子" },
+  { en: "subscription", ja: "購読（料）／会費・加入" },
+  { en: "hazardous", ja: "危険な／有害な" },
+  { en: "inaccurate", ja: "不正確な／間違いのある" },
+  { en: "hostile", ja: "敵意のある／敵対的な" },
+  { en: "frustrated", ja: "欲求不満の／いら立った" },
+  { en: "underrate", ja: "過小評価する／軽く見る" },
+  { en: "merge", ja: "合併する／一つになる・させる" },
+  { en: "distract", ja: "気をそらす／注意を散らす" },
+  { en: "browse", ja: "ざっと目を通す／（ネットなどを）閲覧する" },
+  { en: "circulation", ja: "循環／発行部数／流通" },
+  { en: "admission", ja: "入場（料）／入学・入会／認めること" },
+  { en: "digestion", ja: "消化／理解" },
+  { en: "alteration", ja: "変更／改変" },
+  { en: "violation", ja: "違反／侵害" },
+  { en: "suspend", ja: "一時停止する／停職・停学にする／吊るす" },
+  { en: "transaction", ja: "取引／売買" },
+  { en: "coverage", ja: "（報道の）取材・報道範囲／（保険の）補償範囲" },
+  { en: "incentive", ja: "動機付け／奨励金・報奨" },
+  { en: "diagnose", ja: "診断する" },
+  { en: "hesitant", ja: "ためらっている／躊躇している" },
+  { en: "downturn", ja: "後退／不況・落ち込み" },
+  { en: "evacuate", ja: "避難させる／退避する" },
+  { en: "assert", ja: "主張する／断言する" },
+  { en: "hygiene", ja: "衛生（状態）" },
+  { en: "breakthrough", ja: "大きな進歩／飛躍的発見・突破口" },
+  { en: "epidemic", ja: "流行病／（望ましくないものの）流行" },
+  { en: "accusation", ja: "非難／告発・罪状" },
+  { en: "spoil", ja: "台無しにする／（子どもを）甘やかす／腐る" },
+  { en: "consultation", ja: "相談／診察／協議" },
+  { en: "immigrate", ja: "移住してくる／移民として入る" },
+  { en: "exhaust", ja: "疲れ果てさせる／使い尽くす" },
+  { en: "upbringing", ja: "育ち方／しつけ・養育" },
+  { en: "neglect", ja: "怠る／無視する／放置" },
+  { en: "prescribe", ja: "処方する／指示する・規定する" },
+  { en: "informative", ja: "有益な情報を与える／ためになる" },
+  { en: "unearth", ja: "掘り出す／発掘する／明るみに出す" },
+  { en: "prospect", ja: "見込み／可能性／展望" },
+  { en: "stem", ja: "茎／（from～で）～から生じる／食い止める" },
+  { en: "obligation", ja: "義務／責任" },
+  { en: "divert", ja: "そらす／迂回させる／気分転換させる" },
+  { en: "sustain", ja: "維持する／支える／被る（損害など）" },
+  { en: "residential", ja: "住宅の／居住用の" },
+  { en: "reign", ja: "統治する／支配する／在位期間" },
+  { en: "dilemma", ja: "ジレンマ／板挟みの状態" },
+  { en: "overstate", ja: "誇張して言う／大げさに言う" },
+  { en: "irritate", ja: "いらだたせる／刺激する" },
+  { en: "alliance", ja: "同盟／提携" },
+  { en: "compliment", ja: "ほめ言葉／賛辞／ほめる" },
+  { en: "narrowly", ja: "かろうじて／間一髪で／狭く" },
+  { en: "disrupt", ja: "混乱させる／中断させる" },
+  { en: "prosper", ja: "繁栄する／成功する" },
+  { en: "irrational", ja: "非合理的な／理性を欠いた" },
+  { en: "devastate", ja: "壊滅させる／打ちのめす" },
+  { en: "virtually", ja: "ほとんど／事実上" },
+  { en: "mobility", ja: "移動性／流動性／機動性" },
+  { en: "modify", ja: "修正する／緩和する" },
+  { en: "quota", ja: "割り当て／ノルマ" },
+  { en: "exotic", ja: "異国風の／エキゾチックな" },
+  { en: "preservative", ja: "保存料／防腐剤" },
+  { en: "oversee", ja: "監督する／見張る" },
+  { en: "disturbance", ja: "妨害／騒ぎ／乱れ" },
+  { en: "competent", ja: "有能な／能力のある" },
+  { en: "substitute", ja: "代わりのもの・人／代用する" },
+  { en: "distinguish", ja: "区別する／見分ける／際立たせる" },
+  { en: "attribute", ja: "～のせいにする／～に帰する／特質・属性" },
+  { en: "passionate", ja: "情熱的な／熱烈な" },
+  { en: "doom", ja: "運命づける（多くは悪い運命）／破滅・悲運" },
+  { en: "precedent", ja: "前例／先例" },
+  { en: "misleading", ja: "紛らわしい／誤解を招く" },
+  { en: "literally", ja: "文字通りに／本当に" },
+  { en: "patent", ja: "特許／特許権／明白な" },
+  { en: "fatigue", ja: "疲労／疲れさせる" },
+  { en: "convey", ja: "伝える／運ぶ" },
+  { en: "intentionally", ja: "意図的に／わざと" },
+  { en: "migration", ja: "移住／移動（鳥などの渡りも含む）" },
+  { en: "perch", ja: "（鳥などが）とまる／高い所に腰を下ろす／止まり木" },
+  { en: "sue", ja: "訴える／告訴する" },
+  { en: "indispensable", ja: "不可欠な／なくてはならない" },
+  { en: "array", ja: "ずらりと並んだもの／配列／整列させる" },
+  { en: "aspire", ja: "切望する／強く望む" },
+  { en: "invariably", ja: "いつも／例外なく" },
+  { en: "subsequent", ja: "その後の／続いて起こる" },
+  { en: "furnished", ja: "家具付きの" },
+  { en: "boast", ja: "自慢する／誇りにする／自慢の種" },
+  { en: "privatize", ja: "民営化する" },
+  { en: "dominance", ja: "支配／優勢" },
+  { en: "envision", ja: "思い描く／想像する" },
+  { en: "probability", ja: "確率／見込み" },
+  { en: "selective", ja: "選択的な／えり好みする" },
+  { en: "discouraging", ja: "がっかりさせる／気をくじくような" },
+  { en: "faulty", ja: "欠陥のある／誤った" },
+  { en: "uproot", ja: "根こそぎにする／（人を）住み慣れた土地から追い立てる" },
+  { en: "memoir", ja: "回想録／自伝的記録" },
+  { en: "initiate", ja: "始める／入会させる・入門させる" },
+  { en: "dent", ja: "へこみ／へこませる／減少・損害" },
+  { en: "likeness", ja: "似ていること／肖像" },
+  { en: "idealistic", ja: "理想主義の" },
+  { en: "collaborate", ja: "共同で行う／協力する／共著する" },
+  { en: "erode", ja: "浸食する／徐々に弱める・損なう" },
+  { en: "amicable", ja: "友好的な／円満な" },
+  { en: "odor", ja: "におい（多くは悪臭）" },
+  { en: "reinforce", ja: "強化する／補強する" },
+  { en: "facilitate", ja: "容易にする／促進する" },
+  { en: "accumulate", ja: "蓄積する／積もる" },
+  { en: "duration", ja: "期間／継続時間" },
+  { en: "commemorate", ja: "記念する／祝う" },
+  { en: "submission", ja: "提出（物）／服従" },
+  { en: "observance", ja: "順守／遵守／（行事などの）執行" },
+  { en: "quote", ja: "引用する／見積もる／引用句・相場" },
+  { en: "rusty", ja: "さびついた／（技能などが）なまった" },
+  { en: "illiterate", ja: "読み書きのできない／無学な" },
+  { en: "cite", ja: "引用する／引き合いに出す" },
+  { en: "assure", ja: "保証する／確信させる／安心させる" },
+  { en: "testament", ja: "証拠／証し／遺言（書）" },
+  { en: "collide", ja: "衝突する／ぶつかる" },
+  { en: "annoyance", ja: "いら立ち／迷惑なもの・人" },
+  { en: "inventory", ja: "在庫／在庫一覧表" },
+  { en: "spotless", ja: "汚れ一つない／非常に清潔な" },
+  { en: "kinship", ja: "血縁関係／つながり・親近感" },
+  { en: "chronological", ja: "年代順の／時系列の" },
+  { en: "bleak", ja: "荒涼とした／希望のない・暗い" },
+  { en: "calamity", ja: "大災害／大惨事" },
+  { en: "clutter", ja: "散らかり／乱雑／散らかす" },
+  { en: "coincidence", ja: "偶然の一致／同時に起こること" },
+  { en: "knot", ja: "結び目／こぶ／難題・しこり" },
+  { en: "afflict", ja: "苦しめる／悩ます" },
+  { en: "formidable", ja: "手強い／恐るべき／圧倒されるような" },
+  { en: "paraphrase", ja: "言い換える／言い換え・意訳" },
+  { en: "remainder", ja: "残り／余り" },
+  { en: "converge", ja: "一つに集まる／収束する" },
+  { en: "admittedly", ja: "確かに／誰もが認めるように" },
+  { en: "traitor", ja: "裏切り者／反逆者" },
+  { en: "indisputable", ja: "議論の余地のない／明白な" },
+  { en: "overcast", ja: "曇った／どんよりした" },
+  { en: "preoccupied", ja: "頭がいっぱいで／気を取られている" },
+  { en: "ironic", ja: "皮肉な／逆説的な" },
+  { en: "ingenuity", ja: "創意工夫／独創性" },
+  { en: "endow", ja: "与える／寄付する／（才能などを）授ける" },
+  { en: "intervene", ja: "介入する／仲裁する" },
+  { en: "hospitality", ja: "もてなし／厚遇" },
+  { en: "uplifting", ja: "励みになる／心を高揚させる" },
+  { en: "synchronize", ja: "同時に起こるようにする／同期させる" },
+  { en: "censor", ja: "検閲官／検閲する" },
+  { en: "burglary", ja: "侵入盗／押し込み強盗" },
+  { en: "sizzle", ja: "ジュージュー音を立てる" },
+  { en: "prominence", ja: "目立つこと／卓越／突起" },
+  { en: "timid", ja: "臆病な／気の小さい" },
+  { en: "disclose", ja: "公表する／明らかにする" },
+  { en: "authorize", ja: "権限を与える／認可する" },
+  { en: "mock", ja: "あざ笑う／まねをしてからかう／偽の" },
+  { en: "preconceived", ja: "あらかじめ抱いた／先入観の" },
+  { en: "devour", ja: "むさぼり食う／（本などを）むさぼり読む" },
+  { en: "gush", ja: "どっと流れ出る／あふれ出るように話す" },
+  { en: "plague", ja: "疫病／悩みの種／悩ます・苦しめる" },
+  { en: "sob", ja: "すすり泣く／泣きじゃくる" },
+  { en: "unorthodox", ja: "型破りの／正統でない" },
+  { en: "malicious", ja: "悪意のある／意地の悪い" },
+  { en: "scrutiny", ja: "精査／綿密な調査" },
+  { en: "profess", ja: "公言する／～であると称する" },
+  { en: "incomprehensible", ja: "理解不能な／わけのわからない" },
+  { en: "reap", ja: "刈り取る／（利益などを）得る" },
+  { en: "ample", ja: "豊富な／十分すぎるほどの" },
+  { en: "miscellaneous", ja: "種々雑多な／いろいろ混ざった" },
+  { en: "articulate", ja: "はっきり話す／明確に表現する／明瞭な" },
+  { en: "allocate", ja: "割り当てる／配分する" },
+  { en: "wag", ja: "（しっぽ・指などを）振る／（しっぽなどの）振り" },
+  { en: "remorseful", ja: "後悔している／自責の念にかられた" },
+  { en: "crave", ja: "切望する／渇望する" },
+  { en: "amenity", ja: "快適さ／生活を快適にする設備" },
+  { en: "evaporate", ja: "蒸発する／消えてなくなる" },
+  { en: "apprehension", ja: "不安・懸念／理解／逮捕" },
+  { en: "dip", ja: "ちょっと浸す／少し下がる／下落" },
+  { en: "excerpt", ja: "抜粋／引用" },
+  { en: "ordeal", ja: "厳しい試練／辛い体験" },
+  { en: "mourn", ja: "嘆き悲しむ／悼む" },
+  { en: "autopsy", ja: "検死／解剖" },
+  { en: "fury", ja: "激しい怒り／激しさ" },
+  { en: "abort", ja: "中止する／流産させる・流産する" },
+  { en: "pretext", ja: "口実／言い訳" },
+  { en: "recurrent", ja: "再発する／繰り返し起こる" },
+  { en: "folklore", ja: "民話／民間伝承" },
+  { en: "installment", ja: "分割払いの一回分／（連載・シリーズの）一回分" },
+  { en: "amendment", ja: "改正／修正（案）" },
+  { en: "conceited", ja: "うぬぼれた／自惚れの強い" },
+  { en: "intoxicated", ja: "酔った／有頂天になった" },
+  { en: "supernatural", ja: "超自然の／不可思議な" },
+  { en: "deception", ja: "だますこと／欺き" },
+  { en: "drastic", ja: "徹底的な／思い切った・過激な" },
+  { en: "inherent", ja: "本来備わっている／生まれつきの" },
+  { en: "ballot", ja: "投票／投票用紙" },
+  { en: "plea", ja: "嘆願／懇願／（法廷での）答弁・申し立て" },
+  { en: "loathe", ja: "ひどく嫌う／嫌悪する" },
+  { en: "secluded", ja: "人里離れた／隔離された" },
+  { en: "herald", ja: "先触れ／前触れ／告げる・予告する" },
+  { en: "paranoid", ja: "被害妄想的な／極端に疑り深い" },
+  { en: "shortfall", ja: "不足／不足額" },
+  { en: "integrity", ja: "高潔さ／誠実さ／完全性" },
+  { en: "fanatical", ja: "狂信的な／熱狂的な" },
+  { en: "defy", ja: "逆らう／無視する" },
+  { en: "arc", ja: "弧／弓形" },
+  { en: "debatable", ja: "議論の余地がある" },
+  { en: "rapidity", ja: "速さ／迅速さ" },
+  { en: "crumble", ja: "ぼろぼろに崩れる／崩す" },
+  { en: "pending", ja: "未決の／～を待っている状態の" },
+  { en: "embark", ja: "乗り出す／（船・飛行機に）乗り込む" },
+  { en: "overpower", ja: "圧倒する／打ち負かす" },
+  { en: "breach", ja: "違反／破ること（契約・規則など）／裂け目" },
+  { en: "improper", ja: "不適切な／不作法な" },
+  { en: "superstition", ja: "迷信" },
+  { en: "entrepreneur", ja: "起業家" },
+  { en: "rational", ja: "理性的な／合理的な" },
+  { en: "disposable", ja: "使い捨ての／自由に使える" },
+  { en: "intelligible", ja: "理解できる／わかりやすい" },
+  { en: "applicable", ja: "適用できる／当てはまる" },
+  { en: "uproar", ja: "大騒ぎ／騒動" },
+  { en: "humanitarian", ja: "人道的な／人道主義者" },
+  { en: "upside", ja: "良い面／利点" },
+  { en: "intricate", ja: "複雑な／込み入った" },
+  { en: "endure", ja: "耐える／持ちこたえる" },
+  { en: "mobilize", ja: "動員する／（人を）駆り立てる" },
+  { en: "compatible", ja: "互換性のある／気が合う" },
+  { en: "flattery", ja: "お世辞／おべっか" },
+  { en: "concession", ja: "譲歩／認めること" },
+  { en: "glare", ja: "ぎらぎらする光／にらみつけること" },
+  { en: "abstain", ja: "（from）控える／棄権する" },
+  { en: "scanty", ja: "乏しい／わずかな" },
+  { en: "condensation", ja: "凝結／（文章などの）要約" },
+  { en: "haven", ja: "避難所／安息の地" },
+  { en: "assorted", ja: "より取り合わせた／いろいろ混ざった" },
+  { en: "preclude", ja: "妨げる／不可能にする" },
+  { en: "tolerable", ja: "耐えられる／我慢できる" },
+  { en: "yardstick", ja: "尺度／基準" },
+  { en: "mischievous", ja: "いたずら好きな／いたずらっぽい" },
+  { en: "bid", ja: "入札／試み／値をつける・入札する" },
+  { en: "cease", ja: "やむ／やめる・終える" },
+  { en: "persistent", ja: "しつこい／根強い／持続する" },
+  { en: "resignation", ja: "辞職／諦め・甘受" },
+  { en: "hypocritical", ja: "偽善的な" },
+  { en: "deserted", ja: "人けのない／見捨てられた" },
+  { en: "savage", ja: "野蛮な／どう猛な" },
+  { en: "confront", ja: "直面する／立ち向かう" },
+  { en: "shriek", ja: "悲鳴を上げる／金切り声をあげる" },
+  { en: "patriot", ja: "愛国者" },
+  { en: "reckless", ja: "無謀な／向こう見ずな" },
+  { en: "stingy", ja: "けちな" },
+  { en: "lament", ja: "嘆く／悲しむ／嘆き" },
+  { en: "ranger", ja: "レンジャー／森林警備隊員・管理官" },
+  { en: "arouse", ja: "呼び起こす／刺激する" },
+  { en: "foil", ja: "（計画などを）くじく／挫折させる" },
+  { en: "contaminate", ja: "汚染する／汚す" },
+  { en: "implication", ja: "含意／暗示／（好ましくない）影響・関与" },
+  { en: "stoically", ja: "じっと我慢して／平然と" },
+  { en: "conditional", ja: "条件付きの／条件次第の" },
+  { en: "archaic", ja: "古風な／古めかしい" },
+  { en: "ascertain", ja: "確かめる／突き止める" },
+  { en: "observant", ja: "観察力の鋭い／（規則などを）よく守る" },
+  { en: "rhetoric", ja: "美辞麗句／修辞（学）" },
+  { en: "cramp", ja: "けいれん／こむら返り／締め付ける" },
+  { en: "audible", ja: "聞こえる" },
+  { en: "resurgence", ja: "再起／復活" },
+  { en: "standstill", ja: "休止／行き詰まり／停止状態" },
+  { en: "immortality", ja: "不死／不滅" },
+  { en: "potent", ja: "強力な／効果の強い" },
+  { en: "inevitably", ja: "必然的に／避けられず" },
+  { en: "curfew", ja: "外出禁止令／門限" },
+  { en: "nominate", ja: "指名する／推薦する" },
+  { en: "depiction", ja: "描写／表現" },
+  { en: "deliberately", ja: "故意に／慎重に" },
+  { en: "remnant", ja: "残り／名残／残り物" },
+  { en: "precaution", ja: "予防策／用心" },
+  { en: "catastrophe", ja: "大惨事／大災害" },
+  { en: "intimidate", ja: "怖がらせる／脅す" },
+  { en: "sluggish", ja: "動きの鈍い／不活発な" },
+  { en: "mediator", ja: "仲介者／調停者" },
+  { en: "moderation", ja: "節度／適度" },
+  { en: "shrewd", ja: "抜け目のない／洞察力のある" },
+  { en: "loophole", ja: "抜け穴／逃げ道" },
+  { en: "poach", ja: "密猟する／（人材などを）引き抜く" },
+  { en: "insoluble", ja: "解けない／解決不能な" },
+  { en: "anecdote", ja: "逸話／小話" },
+  { en: "yearn", ja: "切望する／強くあこがれる" },
+  { en: "diligent", ja: "勤勉な／よく努力する" },
+  { en: "industrialize", ja: "工業化する" },
+  { en: "generalization", ja: "一般化／概括" },
+  { en: "idle", ja: "働いていない／怠けている／遊んでいる" },
+  { en: "forge", ja: "鍛造する／築き上げる／偽造する" },
+  { en: "intermittently", ja: "断続的に／とぎれとぎれに" },
+  { en: "constitute", ja: "構成する／～とみなされる" },
+  { en: "inhospitable", ja: "（土地が）過酷な／もてなしの悪い" },
+  { en: "lure", ja: "おびき寄せる／誘惑する／誘惑（するもの）" },
+  { en: "traumatic", ja: "トラウマになる／精神的外傷を与える" },
+  { en: "discredit", ja: "信用を傷つける／疑いをかける" },
+  { en: "ambiguous", ja: "あいまいな／はっきりしない" },
+  { en: "autonomy", ja: "自治／自律" },
+  { en: "autobiography", ja: "自伝" },
+  { en: "contradictory", ja: "矛盾した／食い違う" },
+  { en: "roster", ja: "名簿／人員表" },
+  { en: "nauseous", ja: "吐き気のする／むかつく" },
+  { en: "coherent", ja: "首尾一貫した／筋の通った" },
+  { en: "quest", ja: "探求／追求" },
+  { en: "acute", ja: "鋭い／激しい／（病気が）急性の" },
+  { en: "exaggeration", ja: "誇張" },
+  { en: "ridicule", ja: "あざ笑う／嘲笑する／嘲り" },
+  { en: "bashful", ja: "恥ずかしがり屋の／内気な" },
+  { en: "familiarize", ja: "慣れさせる／親しませる" },
+  { en: "prone", ja: "～しがちな／～になりやすい" },
+  { en: "estimation", ja: "評価／見積もり／判断" },
+  { en: "avail", ja: "役に立つ／効用" },
+  { en: "compel", ja: "強いる／無理やり～させる" },
+  { en: "indicative", ja: "示している／～の表れである" },
+  { en: "receptive", ja: "受け入れの良い／感受性の強い" },
+  { en: "immerse", ja: "浸す／没頭させる" },
+  { en: "batch", ja: "一団／一括／一度分" },
+  { en: "verge", ja: "瀬戸際／境目／端（on the verge of～" },
+  { en: "appreciative", ja: "ありがたく思う／鑑賞眼のある" },
+  { en: "conceal", ja: "隠す／隠蔽する" },
+  { en: "endorse", ja: "支持する／是認する／裏書きする／（商品を）推奨する" },
+  { en: "tragic", ja: "悲劇的な／痛ましい" },
+  { en: "harass", ja: "悩ます／嫌がらせをする" },
+  { en: "tender", ja: "優しい／柔らかい／（入札の）入札" },
+  { en: "feeble", ja: "弱々しい／かすかな" },
+  { en: "foster", ja: "育てる／育成する／里親の" },
+  { en: "magnify", ja: "拡大する／大げさに言う" },
+  { en: "testimony", ja: "証言／証拠" },
+  { en: "soak", ja: "浸す／びしょ濡れにする／染み込む" },
+  { en: "grant", ja: "与える／認める／助成金" },
+  { en: "boundary", ja: "境界（線）／限界" },
+  { en: "scatter", ja: "まき散らす／散らばる" },
+  { en: "overload", ja: "過重にする／負荷をかけすぎる" },
+  { en: "confine", ja: "閉じ込める／限定する" },
+  { en: "litter", ja: "ゴミ／ごみを散らかす" },
+  { en: "dispatch", ja: "派遣する／発送する／派遣・急送" },
+  { en: "arrogant", ja: "傲慢な／尊大な" },
+  { en: "awkward", ja: "気まずい／ぎこちない／不器用な" },
+  { en: "tame", ja: "飼いならされた／おとなしい／飼いならす" },
+  { en: "penetrate", ja: "貫く／入り込む／浸透する" },
+  { en: "suppress", ja: "抑える／鎮圧する／抑圧する" },
+  { en: "rigid", ja: "硬い／厳格な／柔軟性のない" },
+  { en: "disgrace", ja: "不名誉／恥／面目を失わせる" },
+  { en: "restrain", ja: "抑える／制止する" },
+  { en: "abolish", ja: "廃止する" },
+  { en: "friction", ja: "摩擦／不和" },
+  { en: "coarse", ja: "粗い／ざらざらした／下品な" },
+  { en: "cowardly", ja: "臆病な／卑怯な" },
+  { en: "petty", ja: "ささいな／器の小さい" },
+  { en: "detention", ja: "拘留／居残り（罰）" },
+  { en: "blunt", ja: "切れ味の鈍い／ぶっきらぼうな" },
+  { en: "vigorous", ja: "精力的な／活発な" },
+  { en: "pierce", ja: "突き刺す／穴をあける" },
+  { en: "revolt", ja: "反乱を起こす／むかつかせる" },
+  { en: "twist", ja: "ねじる／ひねる／ゆがめる" },
+  { en: "shelter", ja: "避難所／住まい／保護・避難させる" },
+  { en: "collapse", ja: "崩壊する／倒れる／崩す" },
+  { en: "pursue", ja: "追求する／追跡する" },
+  { en: "appliance", ja: "（家庭用の）器具／電化製品" },
+  { en: "imitate", ja: "まねる／模倣する" },
+  { en: "yield", ja: "産出する／屈する／譲る／収穫高" },
+  { en: "limitation", ja: "制限／限界" },
+  { en: "extensive", ja: "広範囲の／大規模な" },
+  { en: "radical", ja: "急進的な／根本的な" },
+  { en: "dismiss", ja: "解雇する／退ける・却下する" },
+  { en: "riot", ja: "暴動" },
+  { en: "exceed", ja: "超える／上回る" },
+  { en: "remodel", ja: "改造する／リフォームする" },
+  { en: "fierce", ja: "激しい／どう猛な" },
+  { en: "adolescent", ja: "思春期の／思春期の若者" },
+  { en: "component", ja: "構成要素／部品" },
+  { en: "suspicious", ja: "疑わしい／疑っている" },
+  { en: "herd", ja: "群れ／群れをなす" },
+  { en: "syndrome", ja: "症候群／一連の特徴" },
+  { en: "offensive", ja: "不快な／攻撃的な" },
+  { en: "outdated", ja: "時代遅れの" },
+  { en: "diminish", ja: "減る／減少させる" },
+  { en: "functional", ja: "機能的な／機能上の" },
+  { en: "bureau", ja: "局／事務所／官庁の部局" },
+  { en: "wreck", ja: "大破させる／難破させる／残骸・壊れたもの" },
+  { en: "sanctuary", ja: "聖域／保護区／避難所" },
+  { en: "impair", ja: "損なう／弱める" },
+  { en: "prompt", ja: "促す／即座の／きっかけ" },
+  { en: "bait", ja: "餌／おとり" },
+  { en: "mutual", ja: "相互の／共通の" },
+  { en: "diagram", ja: "図表／模式図" },
+  { en: "distress", ja: "苦悩／困窮／苦しめる／遭難" },
+  { en: "expel", ja: "追放する／退学処分にする／排出する" },
+  { en: "rotten", ja: "腐った／ひどく悪い" },
+  { en: "subtle", ja: "微妙な／巧妙な・分かりにくい" },
+  { en: "tentative", ja: "仮の／試験的な／ためらいがちな" },
+  { en: "defective", ja: "欠陥のある" },
+  { en: "legible", ja: "判読できる／読みやすい" },
+  { en: "propel", ja: "前進させる／推進する" },
+  { en: "pluck", ja: "引き抜く／むしり取る／勇気" },
+  { en: "evade", ja: "逃れる／避ける／ごまかす" },
+  { en: "slack", ja: "たるんだ／ゆるい／不活発な" },
+  { en: "glossary", ja: "用語集" },
+  { en: "grasp", ja: "しっかりつかむ／理解する／理解" },
+  { en: "junction", ja: "合流点／交差点／接続点" },
+  { en: "righteous", ja: "正しい／高潔な" },
+  { en: "hover", ja: "空中にとどまる／うろつく" },
+  { en: "decode", ja: "解読する／暗号を解く" },
+  { en: "encase", ja: "包み込む／覆う" },
+  { en: "victorious", ja: "勝利した／勝ち誇った" },
+  { en: "beggar", ja: "物乞い／乞食" },
+  { en: "drowsy", ja: "眠い／うとうとしている" },
+  { en: "strangle", ja: "絞め殺す／首を絞める／圧殺する" },
+  { en: "esteem", ja: "尊敬する／評価する／尊敬・評価" },
+  { en: "deflate", ja: "空気を抜く／しぼませる／意気消沈させる" },
+  { en: "dubious", ja: "疑わしい／怪しい／半信半疑の" },
+  { en: "texture", ja: "質感／手触り／（生地などの）きめ" },
+  { en: "tenant", ja: "借家人／入居者／地主から借りている人" },
+  { en: "declaration", ja: "宣言／申告" },
+  { en: "tease", ja: "からかう／いじめる（しつこくいじる）" },
+  { en: "tariff", ja: "関税／料金表" },
+  { en: "conquest", ja: "征服／勝ち取ること" },
+  { en: "denial", ja: "否定／拒否／拒絶" },
+  { en: "domain", ja: "領域／範囲／（インターネットの）ドメイン" },
+  { en: "simulate", ja: "模擬する／～のふりをする" },
+  { en: "disarm", ja: "武装解除する／警戒心を解く" },
+  { en: "concise", ja: "簡潔な／要領を得た" },
+  { en: "mortal", ja: "死すべき／致命的な／人間" },
+  { en: "sequel", ja: "続編／続き" },
+  { en: "stumble", ja: "つまずく／よろける／口ごもる" },
+  { en: "gloomy", ja: "薄暗い／憂うつな／悲観的な" },
+  { en: "convert", ja: "変える／改宗させる／転換する" },
+  { en: "contract", ja: "契約／契約する／縮む・収縮する" },
+  { en: "assign", ja: "割り当てる／任命する／課す" },
+  { en: "harsh", ja: "厳しい／過酷な／（音・色が）きつい" },
+  { en: "procedure", ja: "手順／手続き" },
+  { en: "counter", ja: "反対する／対抗する／カウンター台" },
+  { en: "pose", ja: "ポーズをとる／（問題などを）引き起こす／～を装う" },
+  { en: "barely", ja: "かろうじて／ほとんど～ない" },
+  { en: "superior", ja: "優れた／上位の／上司" },
+  { en: "supplement", ja: "補う／補足する／サプリメント・付録" },
+  { en: "institution", ja: "機関／団体／制度" },
+  { en: "heritage", ja: "遺産／伝統" },
+  { en: "boom", ja: "好景気／ブーム／にわか人気／急成長する" },
+  { en: "relieve", ja: "和らげる／安心させる／軽減する" },
+  { en: "tuition", ja: "授業料／レッスン" },
+  { en: "invasion", ja: "侵入／侵攻／侵害" },
+  { en: "interfere", ja: "干渉する／邪魔をする" },
+  { en: "dispute", ja: "論争する／争う／論争・紛争" },
+  { en: "launch", ja: "開始する／打ち上げる／発売する" },
+  { en: "preference", ja: "好み／優先権" },
+  { en: "recall", ja: "思い出す／回収する／召還する" },
+  { en: "treaty", ja: "条約／協定" },
+  { en: "immediate", ja: "即座の／差し迫った／目の前の" },
+  { en: "sacrifice", ja: "犠牲／犠牲にする／いけにえ" },
+  { en: "interrupt", ja: "中断させる／さえぎる" },
+  { en: "authentic", ja: "本物の／信頼できる／本格的な" },
+  { en: "originate", ja: "始まる／起源を持つ／生み出す" },
+  { en: "starve", ja: "飢える／ひどく空腹である" },
+  { en: "commission", ja: "委員会／手数料／任命・委託／委任する" },
+  { en: "ruin", ja: "台無しにする／滅ぼす／廃墟・破滅" },
+  { en: "illustrate", ja: "例示する／図解する／説明する" },
+  { en: "primitive", ja: "原始的な／未発達な" },
+  { en: "tremendous", ja: "とてつもなく大きい／すごい" },
+  { en: "carve", ja: "彫る／刻む／切り分ける" },
+  { en: "decent", ja: "ちゃんとした／まともな／かなり良い" },
+  { en: "trait", ja: "特徴／特性" },
+  { en: "outsource", ja: "外注する／アウトソーシングする" },
+  { en: "compound", ja: "混合物／複合体／複合の／混合する" },
+  { en: "durable", ja: "耐久性のある／長持ちする" },
+  { en: "degrade", ja: "品位を落とす／劣化させる／環境を悪化させる" },
+  { en: "medieval", ja: "中世の" },
+  { en: "steep", ja: "急な／険しい／（値段などが）高すぎる" },
+  { en: "displace", ja: "追い出す／取って代わる／移動させる" },
+  { en: "enrich", ja: "豊かにする／強化する" },
+  { en: "chore", ja: "雑用／面倒な仕事" },
+  { en: "rebellion", ja: "反乱／反抗" },
+  { en: "replicate", ja: "複製する／再現する" },
+  { en: "consent", ja: "同意／承諾／同意する" },
+  { en: "identical", ja: "全く同じ／同一の" },
+  { en: "embrace", ja: "抱きしめる／受け入れる／取り入れる" },
+  { en: "genuine", ja: "本物の／心からの／誠実な" },
+  { en: "stray", ja: "道に迷う／はぐれる／迷い出た" },
+  { en: "retrieve", ja: "取り戻す／回収する／検索する" },
+  { en: "draft", ja: "下書き／草案／徴兵／下書きする" },
+  { en: "bachelor", ja: "独身男性／学士" },
+  { en: "downfall", ja: "没落／失脚／破滅" },
+  { en: "crucial", ja: "極めて重要な／決定的な" },
+  { en: "bump", ja: "ぶつかる／コツンと当たる／こぶ・でっぱり" },
+  { en: "surrender", ja: "降伏する／譲り渡す／降伏" },
+  { en: "enclose", ja: "同封する／囲む・取り囲む" },
+  { en: "graphic", ja: "生々しい／図解の／グラフィックの" },
+  { en: "shield", ja: "盾／防御／守る・保護する" },
+  { en: "ritual", ja: "儀式／お決まりの行為" },
+  { en: "discriminate", ja: "差別する／識別する" },
+  { en: "suite", ja: "一続きの部屋／スイートルーム／一式" },
+  { en: "steer", ja: "操縦する／進路を取る／導く" },
+  { en: "equivalent", ja: "同等の／同価値の／同等のもの" },
+  { en: "seal", ja: "封をする／密閉する／アザラシ／封印" },
+  { en: "trace", ja: "跡／痕跡／たどる／わずかな～" },
+  { en: "fraud", ja: "詐欺／詐欺師／詐欺行為" },
+  { en: "pioneer", ja: "開拓者／先駆者／開拓する" },
+  { en: "vanish", ja: "消える／姿を消す" },
+  { en: "ethnic", ja: "民族の／人種的な" },
+  { en: "hurdle", ja: "ハードル／障害" },
+  { en: "depart", ja: "出発する／去る" },
+  { en: "ripen", ja: "熟す／熟させる" },
+  { en: "brisk", ja: "きびきびした／活発な／（天気が）さわやかな" },
+  { en: "slump", ja: "急に落ち込む／不振になる／不況・スランプ" },
+  { en: "venture", ja: "冒険的事業／ベンチャー／思い切って～する" },
+  { en: "furious", ja: "激怒した／猛烈な" },
+  { en: "impede", ja: "妨げる／遅らせる" },
+  { en: "transition", ja: "移り変わり／変化・過渡期" },
+  { en: "subjective", ja: "主観的な" },
+  { en: "insult", ja: "侮辱する／侮辱" },
+  { en: "nourish", ja: "栄養を与える／育てる" },
+  { en: "impose", ja: "課す／押しつける" },
+  { en: "curse", ja: "のろい／悪態／のろう" },
+  { en: "blurry", ja: "ぼやけた／はっきりしない" },
+  { en: "successor", ja: "後継者／後任者" },
+  { en: "renovate", ja: "改装する／リフォームする" },
+  { en: "flaw", ja: "傷／欠点／欠陥" },
+  { en: "parallel", ja: "平行な／類似した／平行線・類似物" },
+  { en: "maternity", ja: "母性の／妊産婦用の" },
+  { en: "anthem", ja: "賛歌／国歌" },
+  { en: "deprive", ja: "奪う／取り上げる" },
+  { en: "insane", ja: "正気でない／狂気の／常軌を逸した" },
+  { en: "asset", ja: "資産／貴重な存在・強み" },
+  { en: "obscure", ja: "わかりにくい／曖昧な／無名の／覆い隠す" },
+  { en: "disgust", ja: "嫌悪感を起こさせる／むかつかせる／嫌悪" },
+  { en: "intimate", ja: "親密な／私的な／ほのめかす" },
+  { en: "scratch", ja: "引っかく／傷をつける／ひっかき傷" },
+  { en: "legacy", ja: "遺産／受け継いだもの" },
+  { en: "summit", ja: "頂上／首脳会談" },
+  { en: "vibrant", ja: "活気に満ちた／鮮やかな" },
+  { en: "exclaim", ja: "叫ぶ／声を上げる" },
+  { en: "sprain", ja: "捻挫する／捻挫" },
+  { en: "lump", ja: "こぶ／塊／ひとまとめにする" },
+  { en: "plentiful", ja: "豊富な／たくさんの" },
+  { en: "inhale", ja: "吸い込む／吸入する" },
+  { en: "muddy", ja: "泥だらけの／濁った" },
+  { en: "devise", ja: "考案する／工夫する" },
+  { en: "incidence", ja: "発生（率）／起こり方" },
+  { en: "impassable", ja: "通れない／通行不能の" },
+  { en: "nosy", ja: "詮索好きな／おせっかいな" },
+  { en: "erect", ja: "直立した／建てる・組み立てる" },
+  { en: "damp", ja: "湿った／湿気のある" },
+  { en: "empower", ja: "権限を与える／力を与える" },
+  { en: "confession", ja: "告白／自白" },
+  { en: "spectacle", ja: "壮観／見もの／眼鏡（spectacles）" },
+  { en: "attentive", ja: "注意深い／よく気がつく" },
+  { en: "conviction", ja: "有罪判決／確信／信念" },
+  { en: "vacuum", ja: "真空／空白状態／掃除機" },
+  { en: "rally", ja: "集会／結集／立て直す・元気を取り戻す" },
+  { en: "snatch", ja: "ひったくる／さっとつかむ／ひったくり" },
+  { en: "torch", ja: "たいまつ／懐中電灯（英）" },
+  { en: "fussy", ja: "細かいことにうるさい／好き嫌いの激しい" },
+  { en: "emigration", ja: "移住（他国への移住）" },
+  { en: "diagonally", ja: "斜めに" },
+  { en: "salute", ja: "敬礼する／敬意を表する／敬礼" },
+  { en: "recollect", ja: "思い出す／回想する" },
+  { en: "hostage", ja: "人質" },
+  { en: "comrade", ja: "仲間／同志" },
+  { en: "partition", ja: "仕切り／分割／分ける" },
+  { en: "slant", ja: "傾斜／傾き／偏見／傾ける" },
+  { en: "curb", ja: "抑制する／歩道の縁石" },
+  { en: "deformity", ja: "奇形／ゆがみ" },
+  { en: "crouch", ja: "しゃがむ／うずくまる" },
+  { en: "immeasurable", ja: "計り知れない／非常に大きい" },
+  { en: "agitate", ja: "動揺させる／扇動する／かき混ぜる" },
+  { en: "recede", ja: "後退する／遠のく" },
+  { en: "crisp", ja: "パリッとした／カリッとした／（空気が）さわやかな" },
+  { en: "frantic", ja: "取り乱した／必死の" },
+  { en: "editorial", ja: "社説／編集上の" },
+  { en: "execute", ja: "実行する／処刑する" },
+  { en: "pinpoint", ja: "正確に指摘する／正確な" },
+  { en: "adorable", ja: "とても可愛らしい／愛らしい" },
+  { en: "deflect", ja: "そらす／方向を変えさせる" },
+  { en: "crude", ja: "粗末な／雑な／未精製の／粗野な" },
+  { en: "intersect", ja: "交差する" },
+  { en: "dazed", ja: "茫然とした／ぼうっとした" },
+  { en: "console", ja: "慰める／コンソール（操作盤）" },
+  { en: "spiteful", ja: "意地悪な／悪意のある" },
+  { en: "sanction", ja: "制裁／認可／制裁する／承認する" },
+  { en: "influx", ja: "流入／殺到" },
+  { en: "scrap", ja: "廃棄する／くず鉄・廃材／小さな断片" },
+  { en: "ditch", ja: "溝／捨てる・見捨てる／（乗り物が）不時着する" },
+  { en: "relay", ja: "中継する／リレーする／中継・リレー" },
+  { en: "illogical", ja: "非論理的な／筋が通らない" },
+  { en: "discharge", ja: "放出する／解放する／解雇する／退院・退役させる" },
+  { en: "charm", ja: "魅力／お守り／魅了する" },
+  { en: "hinge", ja: "蝶番／～次第である（hinge on～）" },
+  { en: "supreme", ja: "最高の／至上の" },
+  { en: "invisible", ja: "目に見えない／不可視の" },
+  { en: "spark", ja: "火花／きっかけ／引き起こす" },
+  { en: "analogy", ja: "類推／類似" },
+  { en: "gradation", ja: "段階的変化／グラデーション" },
+  { en: "superficial", ja: "表面的な／浅い" },
+  { en: "bearable", ja: "耐えられる／我慢できる" },
+  { en: "sinister", ja: "不吉な／邪悪な／不気味な" },
+  { en: "lean", ja: "傾く／もたれる／痩せた／脂肪の少ない" },
+  { en: "glorify", ja: "美化する／賛美する" },
+  { en: "breadth", ja: "幅／広がり" },
+  { en: "chaotic", ja: "混沌とした／無秩序な" },
+  { en: "dutiful", ja: "義務に忠実な／親孝行な" },
+  { en: "sincerity", ja: "誠実さ／真心" },
+  { en: "restless", ja: "落ち着かない／そわそわした" },
+  { en: "stack", ja: "積み重ね／山／積み重ねる" },
+  { en: "shred", ja: "ごく少量／細切れ／ずたずたに裂く" },
+  { en: "dimension", ja: "寸法／側面・要素／次元" },
+  { en: "aimlessly", ja: "あてもなく／目的もなく" },
+  { en: "rejoice", ja: "喜ぶ／大喜びする" },
+  { en: "wrinkle", ja: "しわ／しわを寄せる" },
+  { en: "despise", ja: "軽蔑する／見下す" },
+  { en: "exterminate", ja: "全滅させる／根絶する" },
+  { en: "choke", ja: "息が詰まる／窒息させる" },
+  { en: "splinter", ja: "とげ／木片／バラバラに割る・割れる" },
+  { en: "immense", ja: "莫大な／とてつもなく大きい" },
+  { en: "glossy", ja: "つやつやした／光沢のある" },
+  { en: "brace", ja: "備える／身構える／支え・補強具" },
+  { en: "blast", ja: "爆発／突風／爆破する" },
+  { en: "mellow", ja: "まろやかな／落ち着いた／熟成した" },
+  { en: "liable", ja: "～しがちな／～の責任がある" },
+  { en: "inclination", ja: "傾向／好み／意向" },
+  { en: "redeem", ja: "償う／取り戻す／（クーポンなどを）引き換える" },
+  { en: "depot", ja: "倉庫／貯蔵所／（バスなどの）車庫・駅" },
+  { en: "plural", ja: "複数形（の）" },
+  { en: "forsake", ja: "見捨てる／あきらめる" },
+  { en: "retrace", ja: "引き返す／（足跡などを）たどり直す" },
+  { en: "naive", ja: "世間知らずの／素朴な／単純な" },
+  { en: "uptight", ja: "ピリピリした／神経質な／堅苦しい" },
+  { en: "ornament", ja: "飾り／装飾品／飾る" },
+  { en: "inhibit", ja: "抑制する／抑える／妨げる" },
+  { en: "smash", ja: "粉々にする／激しく壊す／大成功・完敗" },
+  { en: "modest", ja: "控えめな／謙虚な／質素な／（量が）さほど多くない" },
+  { en: "hardy", ja: "たくましい／丈夫な／（寒さなどに）強い" },
+  { en: "entitle", ja: "～に資格を与える／題名をつける" },
+  { en: "taint", ja: "汚す／悪くする／汚点・不名誉" },
+  { en: "striking", ja: "目立つ／印象的な／顕著な" },
+  { en: "indulgent", ja: "甘い／寛大な／好きなことをさせる" },
+  { en: "discreet", ja: "慎重な／思慮深い" },
+  { en: "incurable", ja: "不治の／直しようのない" },
+  { en: "complement", ja: "補完物／補うもの／補う" },
+  { en: "unsound", ja: "健全でない／信頼できない／根拠の薄い" },
+  { en: "wield", ja: "振るう／使いこなす（権力・武器など）" },
+  { en: "dislocate", ja: "脱臼させる／位置をずらす・乱す" },
+  { en: "pledge", ja: "誓約／公約／誓う・約束する" },
+  { en: "gargle", ja: "うがいする／うがい薬" },
+  { en: "contempt", ja: "軽蔑／侮り" },
+  { en: "aggravate", ja: "悪化させる／いらだたせる" },
+  { en: "horrify", ja: "ぞっとさせる／恐怖を与える" },
+  { en: "vulgar", ja: "下品な／品のない／俗悪な" },
+  { en: "cordial", ja: "心のこもった／温かい" },
+  { en: "drift", ja: "漂う／流される／漂流・漂い" },
+  { en: "circuit", ja: "回路／一周／巡回" },
+  { en: "blueprint", ja: "青写真／設計図／計画" },
+  { en: "vault", ja: "金庫室／地下室／アーチ型天井／跳ぶ" },
+  { en: "ratio", ja: "比率" },
+  { en: "dismayed", ja: "うろたえた／がっかりした" },
+  { en: "trim", ja: "整える／刈り込む／装飾／すっきりした" },
+  { en: "ignition", ja: "点火／点火装置" },
+  { en: "insight", ja: "洞察／洞察力" },
+  { en: "dismantle", ja: "分解する／取り壊す" },
+  { en: "indefinite", ja: "はっきりしない／期限のない" },
+  { en: "cunning", ja: "ずる賢い／狡猾な／巧みな" },
+  { en: "scorn", ja: "軽蔑（する）" },
+  { en: "commencement", ja: "開始／（米）卒業式" },
+  { en: "deteriorate", ja: "悪化する／悪化させる" },
+  { en: "pathetic", ja: "哀れな／情けない" },
+  { en: "scrape", ja: "こする／こすり取る／かすり傷" },
+  { en: "perimeter", ja: "周囲／周辺境界線" },
+  { en: "transcription", ja: "書き写し／転写／文字起こし" },
+  { en: "chunk", ja: "塊／大きな部分" },
+  { en: "humble", ja: "謙虚な／質素な／身分の低い／謙虚にさせる" },
+  { en: "simmer", ja: "ことこと煮る／くすぶる" },
+  { en: "monotonous", ja: "単調な／変化のない" },
+  { en: "swift", ja: "素早い／迅速な" },
+  { en: "premature", ja: "早すぎる／早産の／時期尚早の" },
+  { en: "infinite", ja: "無限の／限りない" },
+  { en: "deploy", ja: "（軍隊などを）展開する／配置する／活用する" },
+  { en: "sterile", ja: "不毛の／殺菌された／子どもができない" },
+  { en: "maze", ja: "迷路／込み入った状況" },
+  { en: "dreary", ja: "陰鬱な／退屈な／どんよりした" },
+  { en: "eject", ja: "追い出す／追い払う／排出する" },
+  { en: "fluent", ja: "流暢な／すらすら話せる" },
+  { en: "disown", ja: "自分と関係ないと言う／（親子の）縁を切る" },
+  { en: "attendant", ja: "付き添い／係員／付随する" },
+  { en: "vigilant", ja: "油断のない／警戒している" },
+  { en: "cumulative", ja: "累積的な／累積した" },
+  { en: "enchant", ja: "うっとりさせる／魅了する" },
+  { en: "candid", ja: "率直な／ざっくばらんな／（写真が）自然な" },
+  { en: "jumble", ja: "ごちゃまぜにする／ごちゃまぜ／乱雑なもの" },
+  { en: "momentary", ja: "一瞬の／つかの間の" },
+  { en: "miniature", ja: "小型の／ミニチュア" },
+  { en: "outpace", ja: "～をしのぐ／～より速く進む" },
+  { en: "decline", ja: "減少する／衰退する／（丁寧に）断る" },
+  { en: "reveal", ja: "明らかにする／見せる・暴く" },
+  { en: "associate", ja: "関連づける／仲間／同僚" },
+  { en: "confirm", ja: "確認する／裏づける" },
+  { en: "renew", ja: "更新する／新たにする／再開する" },
+  { en: "predict", ja: "予測する／予言する" },
+  { en: "conflict", ja: "対立／衝突／矛盾／対立する" },
+  { en: "imply", ja: "暗示する／ほのめかす" },
+  { en: "restrict", ja: "制限する／限定する" },
+  { en: "circumstance", ja: "状況／事情／環境" },
+  { en: "symptom", ja: "症状／兆候" },
+  { en: "regulate", ja: "規制する／調整する／管理する" },
+  { en: "emphasize", ja: "強調する" },
+  { en: "identify", ja: "特定する／身元を確認する／同一視する" },
+  { en: "reliable", ja: "信頼できる／頼りになる" },
+  { en: "monitor", ja: "監視する／見守る／モニター" },
+  { en: "update", ja: "最新の状態にする／更新（情報）" },
+  { en: "contrast", ja: "対比／対照／対照をなす" },
+  { en: "appropriate", ja: "適切な／ふさわしい" },
+  { en: "adapt", ja: "適応する／改作する／順応させる" },
+  { en: "genetic", ja: "遺伝子の／遺伝的な" },
+  { en: "upgrade", ja: "改良する／グレードアップする／格上げ" },
+  { en: "commit", ja: "犯す（罪など）／（真剣に）取り組む／委ねる" },
+  { en: "breed", ja: "繁殖させる／育てる／品種" },
+  { en: "inspire", ja: "刺激する／ひらめきを与える／感動させる" },
+  { en: "livestock", ja: "家畜" },
+  { en: "exposure", ja: "さらされること／露出／暴露" },
+  { en: "surrounding", ja: "周囲の／周囲の環境" },
+  { en: "secure", ja: "安全な／確保する／手に入れる" },
+  { en: "federal", ja: "連邦（政府）の" },
+  { en: "commute", ja: "通勤する／通学する" },
+  { en: "aggressive", ja: "攻撃的な／積極的な" },
+  { en: "sufficient", ja: "十分な" },
+  { en: "settlement", ja: "解決／和解／定住地／清算" },
+  { en: "emerge", ja: "現れる／台頭する／（問題などが）明らかになる" },
+  { en: "sophisticated", ja: "洗練された／高度な／教養のある" },
+  { en: "undergo", ja: "経験する／受ける（手術・試験など）" },
+  { en: "revenue", ja: "収入／歳入" },
+  { en: "disorder", ja: "無秩序／混乱／（心身の）障害・不調" },
+  { en: "relevant", ja: "関連のある／適切な" },
+  { en: "overlook", ja: "見落とす／見逃す／見渡す" },
+  { en: "negotiate", ja: "交渉する／取り決める" },
+  { en: "inhabitant", ja: "住民／居住者" },
+  { en: "prohibit", ja: "禁止する" },
+  { en: "witness", ja: "目撃者／証人／目撃する" },
+  { en: "likelihood", ja: "可能性／見込み" },
+  { en: "vital", ja: "極めて重要な／生命維持に必要な／活気のある" },
+  { en: "proponent", ja: "支持者／提唱者" },
+  { en: "dump", ja: "投棄する／どさっと捨てる／ごみ捨て場" },
+  { en: "refund", ja: "払い戻し／払い戻す" },
+  { en: "scan", ja: "ざっと目を通す／スキャンする／じっと見る" },
+  { en: "stimulate", ja: "刺激する／活性化する" },
+  { en: "context", ja: "文脈／状況・背景" },
+  { en: "massive", ja: "巨大な／大規模な" },
+  { en: "reproduce", ja: "再生産する／複製する／繁殖する" },
+  { en: "council", ja: "評議会／議会／協議機関" },
+  { en: "lobby", ja: "ロビー／圧力団体／働きかける" },
+  { en: "inject", ja: "注射する／注入する" },
+  { en: "remarkable", ja: "注目すべき／驚くべき" },
+  { en: "infrastructure", ja: "社会基盤／インフラ" },
+  { en: "extract", ja: "抜き出す／抽出する／取り出したもの・抽出物" },
+  { en: "plot", ja: "筋／構想／陰謀／区画／たくらむ" },
+  { en: "innovation", ja: "革新／新機軸／新しいアイデア" },
+  { en: "distinct", ja: "はっきり異なる／明確な" },
+  { en: "extinct", ja: "絶滅した／消滅した" },
+  { en: "personnel", ja: "職員／人員／人事部" },
+  { en: "shallow", ja: "浅い／浅はかな" },
+  { en: "portion", ja: "一部／分け前／（食べ物の）一人前" },
+  { en: "advocate", ja: "擁護する／主張する／擁護者" },
+  { en: "vessel", ja: "容器／器／船／血管" },
+  { en: "crawl", ja: "はう／四つんばいで進む／のろのろ進む" },
+  { en: "era", ja: "時代／～時代" },
+  { en: "drain", ja: "排出する／流出させる／疲れさせる／排水口" },
+  { en: "motive", ja: "動機／理由" },
+  { en: "remedy", ja: "治療法／改善策／治す・改善する" },
+  { en: "rivalry", ja: "競争／対抗関係" },
+  { en: "fraction", ja: "一部／分数／わずか" },
+  { en: "minimal", ja: "最小限の／ごくわずかな" },
+  { en: "grain", ja: "穀物／粒／木目" },
+  { en: "legitimate", ja: "合法の／正当な" },
+  { en: "revise", ja: "改訂する／見直す" },
+  { en: "activate", ja: "作動させる／活性化する" },
+  { en: "abuse", ja: "乱用／虐待／乱用する・虐待する" },
+  { en: "celebrity", ja: "有名人／名声" },
+  { en: "recession", ja: "不況／景気後退" },
+  { en: "vomit", ja: "吐く／吐き出す／嘔吐" },
+  { en: "scheme", ja: "計画／たくらみ／陰謀／計画を立てる" },
+  { en: "closure", ja: "閉鎖／終結" },
+  { en: "retain", ja: "保持する／保つ" },
+  { en: "cautious", ja: "用心深い／慎重な" },
+  { en: "viable", ja: "実行可能な／生存可能な" },
+  { en: "terrain", ja: "地形／地帯" },
+  { en: "toll", ja: "通行料／（被害・死傷者などの）数" },
+  { en: "agenda", ja: "議題／議事日程" },
+  { en: "desperate", ja: "必死の／絶望的な／切実な" },
+  { en: "hatch", ja: "孵化する／（計画などを）企てる／ハッチ・小扉" },
+  { en: "surveillance", ja: "監視／見張り" },
+  { en: "colonize", ja: "植民地化する／定住する" },
+  { en: "confidential", ja: "機密の／内密の" },
+  { en: "breakup", ja: "別れ／解体・分裂" },
+  { en: "corridor", ja: "廊下／通路" },
+  { en: "utility", ja: "公共事業（ガス・水道など）／実用性" },
+  { en: "specimen", ja: "標本／見本" },
+  { en: "input", ja: "入力／意見・情報の提供" },
+  { en: "infamous", ja: "悪名高い／不名誉な" },
+  { en: "publicity", ja: "宣伝／注目・評判" },
+  { en: "currency", ja: "通貨／普及・流通" },
+  { en: "undermine", ja: "弱体化させる／徐々に傷つける" },
+  { en: "sweep", ja: "掃く／さっと通り過ぎる／一掃する" },
+  { en: "horizontal", ja: "水平の／横向きの" },
+  { en: "torture", ja: "拷問する／ひどく苦しめる" },
+  { en: "descent", ja: "下降／血統・家系" },
+  { en: "alienate", ja: "遠ざける／疎外する" },
+  { en: "submerge", ja: "水中に沈める／沈む" },
+  { en: "errand", ja: "お使い／用足し" },
+  { en: "commodity", ja: "商品／生活必需品" },
+  { en: "outburst", ja: "（感情などの）爆発／激発" },
+  { en: "comparable", ja: "同程度の／比較できる" },
+  { en: "compile", ja: "（資料などを）まとめる／編集する" },
+  { en: "inception", ja: "始まり／発端" },
+  { en: "aquatic", ja: "水生の／水の" },
+  { en: "grind", ja: "挽く／すりつぶす／こつこつやる" },
+  { en: "upheaval", ja: "大変動／激変" },
+  { en: "feast", ja: "ごちそう／宴会／ごちそうする" },
+  { en: "scope", ja: "範囲／（活動の）幅・余地" },
+  { en: "burden", ja: "重荷／負担／負担をかける" },
+  { en: "cram", ja: "詰め込む／詰め込み勉強をする" },
+  { en: "assault", ja: "暴行／攻撃／襲う" },
+  { en: "acoustic", ja: "音響の／アコースティックの" },
+  { en: "enact", ja: "制定する（法律など）／演じる" },
+  { en: "contend", ja: "主張する／争う" },
+  { en: "rubbish", ja: "ごみ／くだらないもの・こと" },
+  { en: "projection", ja: "予測／投影／映写" },
+  { en: "generosity", ja: "寛大さ／気前のよさ" },
+  { en: "cooperative", ja: "協力的な／協同組合" },
+  { en: "cater", ja: "料理をまかなう／ニーズに応じる" },
+  { en: "ruthless", ja: "無慈悲な／容赦ない" },
+  { en: "induce", ja: "誘発する／説得して～させる" },
+  { en: "disregard", ja: "無視する／軽視する／無視・軽視" },
+  { en: "recess", ja: "休憩時間／休会／くぼみ" },
+  { en: "wholesome", ja: "健康によい／健全な" },
+  { en: "communal", ja: "共同の／地域社会の" },
+  { en: "freight", ja: "貨物／貨物輸送" },
+  { en: "irreversible", ja: "元に戻せない／取り返しのつかない" },
+  { en: "variable", ja: "変わりやすい／可変の／変数" },
+  { en: "formalize", ja: "正式な形にする／形式化する" },
+  { en: "proportion", ja: "割合／部分／均衡・つり合い" },
+  { en: "sensation", ja: "感覚／大評判・センセーション" },
+  { en: "terminate", ja: "終わる／終わらせる／打ち切る" },
+  { en: "exploit", ja: "不当に利用する・搾取する／功績・偉業" },
+  { en: "antiquity", ja: "古代／古物" },
+  { en: "centralize", ja: "集中させる／一元化する" },
+  { en: "sympathize", ja: "同情する／共感する" },
+  { en: "anonymous", ja: "匿名の／名前を明かさない" },
+  { en: "influential", ja: "影響力の大きい" },
+  { en: "mumble", ja: "ぶつぶつ言う／もごもご話す" },
+  { en: "partial", ja: "部分的な／依怙贔屓する" },
+  { en: "sanitation", ja: "衛生設備／公衆衛生" },
+  { en: "hail", ja: "歓呼して迎える／ひょう・あられ" },
+  { en: "manipulate", ja: "巧みに扱う／操作する・操る" },
+  { en: "profound", ja: "深い／重大な／深遠な" },
+  { en: "perception", ja: "認識／知覚／見方" },
+  { en: "thesis", ja: "論文／主張・命題" },
+  { en: "pastime", ja: "気晴らし／娯楽" },
+  { en: "swamp", ja: "沼地／押し寄せて圧倒する" },
+  { en: "flock", ja: "群れ／群がる・集まる" },
+  { en: "predate", ja: "～より前から存在する／～に先行する" },
+  { en: "phonetic", ja: "音声の／発音上の" },
+  { en: "creditor", ja: "債権者" },
+  { en: "facade", ja: "建物の正面／外見・見せかけ" },
+  { en: "lofty", ja: "非常に高い／高尚な／尊大な" },
+  { en: "rite", ja: "儀式／宗教儀礼" },
+  { en: "devious", ja: "ずる賢い／遠回りの／不誠実な" },
+  { en: "deadlock", ja: "行き詰まり／膠着状態" },
+  { en: "incessant", ja: "絶え間ない／ひっきりなしの" },
+  { en: "beckon", ja: "手招きする／誘う" },
+  { en: "configuration", ja: "配置／構成／形状" },
+  { en: "subtract", ja: "差し引く／引き算する" },
+  { en: "quaint", ja: "古風で趣のある／風変わりで面白い" },
+  { en: "downplay", ja: "過小評価する／軽く扱う" },
+  { en: "erratic", ja: "不規則な／気まぐれな" },
+  { en: "inanimate", ja: "生命のない／無生物の" },
+  { en: "inheritance", ja: "相続財産／受け継いだもの（遺産・性質など）" },
+  { en: "upcoming", ja: "今度の／近くやって来る" },
+  { en: "inclusive", ja: "含めての／込みの" },
+  { en: "breakout", ja: "突然の発生／大躍進／脱走" },
+  { en: "envious", ja: "うらやましがっている／ねたましい" },
+  { en: "ominous", ja: "不吉な／不穏な" },
+  { en: "slam", ja: "バタンと閉める／激しく非難する" },
+  { en: "deem", ja: "～とみなす／～と考える" },
+  { en: "solitude", ja: "孤独／ひとりきりの状態" },
+  { en: "garment", ja: "衣服／衣類" },
+  { en: "pinch", ja: "つまむ／挟む／窮地・苦境" },
+  { en: "credibility", ja: "信頼性／信用できること" },
+  { en: "bow", ja: "おじぎする／弓／（船の）船首" },
+  { en: "revitalize", ja: "再活性化する／活気を取り戻させる" },
+  { en: "utterance", ja: "発言／発声" },
+  { en: "conscience", ja: "良心" },
+  { en: "discord", ja: "不和／対立・不一致" },
+  { en: "synthesize", ja: "合成する／総合する" },
+  { en: "juvenile", ja: "未成年の／青少年の／未成年者" },
+  { en: "droop", ja: "垂れ下がる／しおれる" },
+  { en: "numb", ja: "まひした／かじかんだ／ぼう然とした" },
+  { en: "extinguish", ja: "消す／消滅させる" },
+  { en: "scam", ja: "詐欺／詐欺行為" },
+  { en: "backlog", ja: "未処理の山／たまった仕事" },
+  { en: "swap", ja: "交換する／取り替え／交換" },
+  { en: "dissolve", ja: "溶かす／溶ける／解散させる" },
+  { en: "discern", ja: "見分ける／識別する／見抜く" },
+  { en: "rebound", ja: "跳ね返る／回復する／跳ね返り" },
+  { en: "boundless", ja: "果てしない／無限の" },
+  { en: "meditate", ja: "瞑想する／深く考える" },
+  { en: "repel", ja: "追い払う／反発させる／不快にさせる" },
+  { en: "shove", ja: "ぐいっと押す／突き飛ばす" },
+  { en: "fumigate", ja: "燻蒸消毒する" },
+  { en: "majestic", ja: "雄大な／荘厳な／堂々とした" },
+  { en: "upscale", ja: "高級な／高所得者向けの" },
+  { en: "sly", ja: "ずる賢い／こっそりした" },
+  { en: "subsistence", ja: "生計／生存（のための最低限の生活）" },
+  { en: "preliminary", ja: "予備の／準備の／予選" },
+  { en: "stout", ja: "がっしりした／丈夫な／太めの" },
+  { en: "occupancy", ja: "入居／占有率" },
+  { en: "triumph", ja: "勝利／大成功／勝利する" },
+  { en: "ammunition", ja: "弾薬／（議論などの）攻撃材料" },
+  { en: "resilient", ja: "弾力のある／立ち直りの早い" },
+  { en: "sprout", ja: "芽を出す／急に伸びる／芽" },
+  { en: "ensue", ja: "続いて起こる／結果として起こる" },
+  { en: "showdown", ja: "最終対決／決着" },
+  { en: "dialect", ja: "方言" },
+  { en: "setback", ja: "後退／挫折／逆風" },
+  { en: "caption", ja: "キャプション／写真などの説明文" },
+  { en: "amnesty", ja: "恩赦／大赦" },
+  { en: "ferocious", ja: "凶暴な／激しい" },
+  { en: "swerve", ja: "急に方向を変える／それる" },
+  { en: "glimpse", ja: "ちらっと見ること／一見" },
+  { en: "clause", ja: "条項／（文法の）節" },
+  { en: "sphere", ja: "球体／領域・範囲" },
+  { en: "constellation", ja: "星座／（関連のある）一団" },
+  { en: "haunt", ja: "出没する／つきまとう" },
+  { en: "delirious", ja: "うわごとを言うほど興奮した／狂乱した" },
+  { en: "blissful", ja: "この上なく幸せな／至福の" },
+  { en: "eternity", ja: "永遠／長い長い時間" },
+  { en: "abstract", ja: "抽象的な／要約／要約する" },
+  { en: "pretense", ja: "ふり／見せかけ" },
+  { en: "admonish", ja: "注意する／忠告する／叱る" },
+  { en: "incriminate", ja: "罪を負わせる／罪があるようにする" },
+  { en: "vicinity", ja: "近辺／付近" },
+  { en: "enrage", ja: "激怒させる" },
+  { en: "replenish", ja: "補充する／再び満たす" },
+  { en: "chronicle", ja: "年代記／年代順に記録する" },
+  { en: "underfed", ja: "栄養不足の／十分食べていない" },
+  { en: "falsify", ja: "改ざんする／偽造する" },
+  { en: "eerie", ja: "不気味な／薄気味悪い" },
+  { en: "static", ja: "静的な／静止した／（ラジオなどの）雑音" },
+  { en: "envoy", ja: "使節／外交使節" },
+  { en: "immovable", ja: "動かない／不動の" },
+  { en: "amplify", ja: "増幅する／拡大する／詳述する" },
+  { en: "flare", ja: "ぱっと燃え上がる／閃光／急な悪化" },
+  { en: "gratitude", ja: "感謝" },
+  { en: "upturn", ja: "好転／上向き" },
+  { en: "gauge", ja: "測る／判断する／計器" },
+  { en: "disperse", ja: "散らす／分散させる／散る" },
+  { en: "bundle", ja: "束／包み／束ねる・まとめる" },
+  { en: "invincible", ja: "無敵の／打ち負かせない" },
+  { en: "comprise", ja: "～から成る／含む" },
+  { en: "probe", ja: "探る／精査する／（宇宙などの）探査機" },
+  { en: "paralyze", ja: "麻痺させる／機能しなくする" },
+  { en: "annotation", ja: "注釈／注記" },
+  { en: "tactical", ja: "戦術的な／戦術上の" },
+  { en: "menace", ja: "脅威／おびやかすもの／脅かす" },
+  { en: "detachment", ja: "分離／距離を置く姿勢／派遣部隊" },
+  { en: "gaudy", ja: "けばけばしい／派手で趣味の悪い" },
+  { en: "agonize", ja: "苦悩する／悩み抜く" },
+  { en: "fracture", ja: "骨折／ひび／骨折する・割れる" },
+  { en: "corrode", ja: "腐食する／さびつかせる" },
+  { en: "duplicate", ja: "複製する／複製の／写し" },
+  { en: "holistic", ja: "全体論的な／総合的な" },
+  { en: "dilution", ja: "薄めること／希釈" },
+  { en: "posture", ja: "姿勢／態度／構える" },
+  { en: "rampage", ja: "暴れ回る／暴れ回り" },
+  { en: "stunt", ja: "妙技／スタント／成長を妨げる" },
+  { en: "perspire", ja: "汗をかく" },
+  { en: "sublime", ja: "崇高な／荘厳な／（感動が）すばらしい" },
+  { en: "renounce", ja: "放棄する／断念する" },
+  { en: "referral", ja: "紹介／照会" },
+  { en: "admiration", ja: "称賛／感嘆" },
+  { en: "constraint", ja: "制約／束縛" },
+  { en: "cult", ja: "カルト／熱狂的信奉／カルト的な" },
+  { en: "mundane", ja: "日常的な／ありふれた／世俗的な" },
+  { en: "unravel", ja: "解く／解明する／ほどける" },
+  { en: "ecstatic", ja: "有頂天の／大喜びの" },
+  { en: "inept", ja: "不器用な／無能な／場違いな" },
+  { en: "hypothetical", ja: "仮定の／仮想の" },
+  { en: "empathy", ja: "共感" },
+  { en: "imposing", ja: "堂々とした／威厳のある／印象的な" },
+  { en: "incisive", ja: "鋭い／切れ味のある" },
+  { en: "brag", ja: "自慢する／自慢話をする" },
+  { en: "entice", ja: "誘う／引きつける" },
+  { en: "disdain", ja: "軽蔑／軽蔑する" },
+  { en: "congregate", ja: "集まる／集める" },
+  { en: "improvise", ja: "即興で行う／即興演奏・即興スピーチをする" },
+  { en: "instrumental", ja: "役立つ／手段となる／器楽の" },
+  { en: "transient", ja: "一時的な／つかの間の／短期滞在者" },
+  { en: "subordinate", ja: "従属している／下位の／部下" },
+  { en: "peculiar", ja: "奇妙な／特有の" },
+  { en: "bounce", ja: "跳ねる／跳ね返る／跳ね返り" },
+  { en: "protocol", ja: "議定書／儀礼／手順／プロトコル" },
+  { en: "typify", ja: "～の典型である／特徴づける" },
+  { en: "manuscript", ja: "原稿／手書き原稿" },
+  { en: "alignment", ja: "整列／調整／一致" },
+  { en: "banish", ja: "追放する／追い払う" },
+  { en: "condemn", ja: "非難する／有罪と宣告する" },
+  { en: "detonate", ja: "爆発させる／爆発する" },
+  { en: "emulate", ja: "見習う／競うようにまねる" },
+  { en: "additive", ja: "添加物" },
+  { en: "gravitate", ja: "（自然に）引き寄せられる／～に向かう" },
+  { en: "stationary", ja: "動かない／静止した" },
+  { en: "repeal", ja: "廃止する／撤回する（法律など）" },
+  { en: "disprove", ja: "誤りだと証明する" },
+  { en: "utensil", ja: "器具／道具（特に台所用品）" },
+  { en: "adrift", ja: "漂流して／目的もなくさまよって" },
+  { en: "instigate", ja: "扇動する／引き起こす" },
+  { en: "thrust", ja: "ぐいっと押す／突き刺す／突き" },
+  { en: "ignorance", ja: "無知／知らないこと" },
+  { en: "customary", ja: "慣習的な／いつもの" },
+  { en: "blink", ja: "まばたきする／点滅する" },
+  { en: "hereditary", ja: "遺伝性の／世襲の" },
+  { en: "solemn", ja: "厳粛な／まじめな" },
+  { en: "swarm", ja: "群れ／群がる" },
+  { en: "unperturbed", ja: "動じない／落ち着き払った" },
+  { en: "phase", ja: "段階／局面" },
+  { en: "tumble", ja: "転ぶ／転げ落ちる／急落する" },
+  { en: "initiative", ja: "主導権／新たな取り組み／イニシアチブ" },
+  { en: "soothe", ja: "なだめる／和らげる" },
+  { en: "crest", ja: "頂上／山頂／（波の）頂" },
+  { en: "torment", ja: "ひどく苦しめる／苦痛・拷問" },
+  { en: "revoke", ja: "取り消す／撤回する" },
+  { en: "assimilate", ja: "同化する／吸収する（知識・文化など）" },
+  { en: "dispel", ja: "追い払う／（不安などを）一掃する" },
+  { en: "diverge", ja: "分岐する／別方向にそれる" },
+  { en: "condiment", ja: "調味料" },
+  { en: "noble", ja: "高貴な／気高い／貴族の" },
+  { en: "futile", ja: "無駄な／無益な" },
+  { en: "saturate", ja: "飽和させる／びしょ濡れにする" },
+  { en: "eradicate", ja: "根絶する／一掃する" },
+  { en: "overlap", ja: "重なる／重ねる／重なり" },
+  { en: "muddle", ja: "ごちゃ混ぜにする／混乱させる" },
+  { en: "reckon", ja: "思う／見なす／計算する" },
+  { en: "ingest", ja: "摂取する／飲み込む" },
+  { en: "reminiscent", ja: "思い出させる／懐かしい感じの" },
+  { en: "budget", ja: "予算／予算を立てる" },
+  { en: "overall", ja: "全体の／総合的な／全体として" },
+  { en: "illegal", ja: "違法の" },
+  { en: "potential", ja: "可能性（のある）／潜在的な" },
+  { en: "ban", ja: "禁止する／禁止" },
+  { en: "alternative", ja: "代わりの／代案／二者択一" },
+  { en: "address", ja: "対処する／演説する／住所" },
+  { en: "widespread", ja: "広範囲にわたる／広く行き渡った" },
+  { en: "consume", ja: "消費する／食べる・飲む" },
+  { en: "property", ja: "財産／不動産／特性" },
+  { en: "absorb", ja: "吸収する／夢中にさせる" },
+  { en: "facility", ja: "施設／設備／能力" },
+  { en: "invest", ja: "投資する" },
+  { en: "relatively", ja: "比較的／相対的に" },
+  { en: "long-term", ja: "長期的な" },
+  { en: "analyze", ja: "分析する" },
+  { en: "medication", ja: "薬／投薬" },
+  { en: "regarding", ja: "～に関して" },
+  { en: "beneficial", ja: "有益な／ためになる" },
+  { en: "colleague", ja: "同僚" },
+  { en: "efficient", ja: "効率的な／有能な" },
+  { en: "register", ja: "登録する／記録する／レジ" },
+  { en: "promotion", ja: "昇進／販売促進／宣伝" },
+  { en: "shift", ja: "移動／変化／交代勤務／変える" },
+  { en: "numerous", ja: "多数の／たくさんの" },
+  { en: "candidate", ja: "候補者／志願者" },
+  { en: "criticism", ja: "批判／批評" },
+  { en: "guarantee", ja: "保証する／保証" },
+  { en: "consequently", ja: "その結果として／したがって" },
+  { en: "agricultural", ja: "農業の" },
+  { en: "reduction", ja: "削減／縮小" },
+  { en: "requirement", ja: "必要条件／要件" },
+  { en: "enormous", ja: "巨大な／莫大な" },
+  { en: "session", ja: "（活動の）時間／会期／セッション" },
+  { en: "affordable", ja: "手頃な値段の／支払える" },
+  { en: "lessen", ja: "減らす／減る" },
+  { en: "insurance", ja: "保険" },
+  { en: "oppose", ja: "反対する" },
+  { en: "deposit", ja: "預金／頭金／堆積物／預ける・置く" },
+  { en: "costly", ja: "高価な／損失の大きい" },
+  { en: "domestic", ja: "家庭の／国内の／飼いならされた" },
+  { en: "detect", ja: "発見する／感知する" },
+  { en: "awareness", ja: "自覚／意識" },
+  { en: "strategy", ja: "戦略／方針" },
+  { en: "priority", ja: "優先事項／優先権" },
+  { en: "representative", ja: "代表者／代表の／典型的な" },
+  { en: "outcome", ja: "結果／結末" },
+  { en: "preserve", ja: "保存する／守る" },
+  { en: "luxury", ja: "ぜいたく／高級品" },
+  { en: "reminder", ja: "思い出させるもの／催促" },
+  { en: "manufacture", ja: "製造する／製造" },
+  { en: "extend", ja: "伸ばす／延長する／広げる" },
+  { en: "qualified", ja: "資格のある／適任の" },
+  { en: "fossil", ja: "化石" },
+  { en: "corporation", ja: "企業／株式会社" },
+  { en: "mine", ja: "鉱山／地雷／採掘する" },
+  { en: "artificial", ja: "人工の／不自然な" },
+  { en: "landscape", ja: "風景／景観" },
+  { en: "minimum", ja: "最小限（の）" },
+  { en: "executive", ja: "重役／経営幹部／執行の" },
+  { en: "characteristic", ja: "特徴／特性／特徴的な" },
+  { en: "immune", ja: "免疫のある／影響を受けない" },
+  { en: "worsen", ja: "悪化する／悪化させる" },
+  { en: "prey", ja: "獲物／犠牲者" },
+  { en: "applicant", ja: "応募者／申請者" },
+  { en: "toxic", ja: "有毒な" },
+  { en: "intense", ja: "強烈な／激しい" },
+  { en: "productivity", ja: "生産性" },
+  { en: "relocate", ja: "移転する／引っ越しさせる" },
+  { en: "divorce", ja: "離婚（する）／切り離す" },
+  { en: "nonetheless", ja: "それにもかかわらず" },
+  { en: "clue", ja: "手掛かり／ヒント" },
+  { en: "warehouse", ja: "倉庫" },
+  { en: "substantial", ja: "かなりの／実質的な" },
+  { en: "temporary", ja: "一時的な／臨時の" },
+  { en: "supervise", ja: "監督する／指揮する" },
+  { en: "subject", ja: "～の影響を受けやすい／従属している／科目・主題・対象" },
+  { en: "participation", ja: "参加／関与" },
+  { en: "sensitive", ja: "敏感な／繊細な／デリケートな" },
+  { en: "pottery", ja: "陶器／陶芸" },
+  { en: "overcome", ja: "克服する／乗り越える" },
+  { en: "removal", ja: "除去／撤去／解任" },
+  { en: "crisis", ja: "危機" },
+  { en: "statistics", ja: "統計（学）／統計データ" },
+  { en: "engage", ja: "従事する／関わる／引きつける／契約する" },
+  { en: "opponent", ja: "敵／相手／反対者" },
+  { en: "competitive", ja: "競争力のある／競争の激しい" },
+  { en: "shrink", ja: "縮む／縮ませる／減少する" },
+  { en: "intake", ja: "摂取（量）／受け入れ口" },
+  { en: "ongoing", ja: "進行中の／現在行われている" },
+  { en: "inspection", ja: "検査／視察" },
+  { en: "problematic", ja: "問題の多い／厄介な" },
+  { en: "forbid", ja: "禁じる" },
+  { en: "finance", ja: "財政／資金／資金を供給する" },
+  { en: "theft", ja: "窃盗／盗み" },
+  { en: "primarily", ja: "主として／第一に" },
+  { en: "contribution", ja: "貢献／寄付／寄稿" },
+  { en: "protective", ja: "保護的な／保護用の" },
+  { en: "uncover", ja: "明らかにする／覆いを取る" },
+  { en: "existence", ja: "存在／生活" },
+  { en: "possession", ja: "所有（物）" },
+  { en: "alert", ja: "油断のない／警戒した／警報／警告する" },
+  { en: "hybrid", ja: "混成のもの／雑種／ハイブリッド車など" },
+  { en: "isolate", ja: "孤立させる／隔離する" },
+  { en: "reference", ja: "参考／言及／参照" },
+  { en: "storage", ja: "保管／収納／貯蔵" },
+  { en: "impressive", ja: "印象的な／感動的な" },
+  { en: "wilderness", ja: "荒野／手つかずの自然" },
+  { en: "ultimately", ja: "最終的に／結局" },
+  { en: "satellite", ja: "衛星／人工衛星" },
+  { en: "plantation", ja: "大農園／植林地" },
+  { en: "outbreak", ja: "発生／勃発（特に疫病・戦争など）" },
+  { en: "arise", ja: "生じる／起こる／立ち上がる" },
+  { en: "investigation", ja: "調査／捜査" },
+  { en: "fluid", ja: "液体／流体／流動的な" },
+  { en: "checkup", ja: "健康診断／検査" },
+  { en: "permanently", ja: "永久に／恒久的に" },
+  { en: "debt", ja: "借金／負債" },
+  { en: "equality", ja: "平等／均等" },
+  { en: "moisture", ja: "湿気／水分" },
+  { en: "multiple", ja: "複数の／多様な" },
+  { en: "workforce", ja: "労働力／従業員" },
+  { en: "intensive", ja: "集中的な／徹底的な" },
+  { en: "define", ja: "定義する／明確にする" },
+  { en: "vegetation", ja: "植生／草木" },
+  { en: "fame", ja: "名声／評判" },
+  { en: "row", ja: "列／並び／ボートを漕ぐ／口論" },
+  { en: "urge", ja: "強く促す／～したい欲求" },
+  { en: "implement", ja: "実行する／実施する／道具・器具" },
+  { en: "due", ja: "支払期限の来た／予定の／正当な" },
+  { en: "behavioral", ja: "行動の／行動に関する" },
+  { en: "leverage", ja: "てこの働き／影響力／うまく利用する" },
+  { en: "bargain", ja: "掘り出し物／安売り品／交渉する" },
+  { en: "populate", ja: "住まわせる／住む" },
+  { en: "incredible", ja: "信じられないほどの／すごい" },
+  { en: "infant", ja: "乳児／幼児" },
+  { en: "overly", ja: "過度に／あまりに" },
+  { en: "premium", ja: "保険料／割増料金／高級な" },
+  { en: "voucher", ja: "引換券／商品券／割引券" },
+  { en: "well-being", ja: "健康・幸福・福祉" },
+  { en: "significance", ja: "重要性／意味" },
+  { en: "approximately", ja: "約～／およそ" },
+  { en: "routine", ja: "決まりきった仕事／日課／日常の" },
+  { en: "burial", ja: "埋葬／葬式" },
+  { en: "likewise", ja: "同様に／同じく" },
+  { en: "pedestrian", ja: "歩行者／歩行者用の／平凡な" },
+  { en: "bully", ja: "いじめる／いじめっ子" },
+  { en: "strand", ja: "１本（の糸・毛など）／取り残す" },
+  { en: "knowledgeable", ja: "よく知っている／博識な" },
+  { en: "legislation", ja: "法律制定／法律" },
+  { en: "climatic", ja: "気候の／気候に関する" },
+  { en: "sewage", ja: "下水／汚水" },
+  { en: "makeup", ja: "化粧／構成／性質" },
+  { en: "justify", ja: "正当化する／理由を説明する" },
+  { en: "curious", ja: "好奇心の強い／奇妙な" },
+  { en: "cuisine", ja: "料理（様式）／料理法" },
+  { en: "accomplishment", ja: "業績／達成／特技" },
+  { en: "welfare", ja: "福祉／幸福／生活保護" },
+  { en: "revive", ja: "復活させる／生き返らせる／回復する" },
+  { en: "overtake", ja: "追い抜く／追い越す／（変化が）突然襲う" },
+  { en: "counterpart", ja: "対応する人・物／相当する相手" },
+  { en: "retail", ja: "小売り（する）" },
+  { en: "tip", ja: "先端／チップ／助言" },
+  { en: "capability", ja: "能力／性能" },
+  { en: "livelihood", ja: "生計／暮らし" },
+  { en: "workout", ja: "運動／トレーニング" },
+  { en: "questionable", ja: "疑わしい／問題のある" },
+  { en: "straightforward", ja: "わかりやすい／率直な" },
+  { en: "indigenous", ja: "先住の／その土地固有の" },
+  { en: "fortune", ja: "財産／幸運／運命" },
+  { en: "modernization", ja: "近代化" },
+  { en: "profession", ja: "職業（専門職）" },
+  { en: "roam", ja: "歩き回る／放浪する" },
+  { en: "fancy", ja: "高級な／派手な／気まぐれな好み" },
+  { en: "dairy", ja: "乳製品／酪農場" },
+  { en: "lawsuit", ja: "訴訟" },
+  { en: "fake", ja: "偽物／にせの／～のふりをする" },
+  { en: "recipient", ja: "受取人／受ける人" },
+  { en: "definitely", ja: "確かに／間違いなく" },
+  { en: "slavery", ja: "奴隷制度／奴隷の身分" },
+  { en: "stability", ja: "安定（性）" },
+  { en: "chronic", ja: "慢性の／長期にわたる" },
+  { en: "clinical", ja: "臨床の／病床の・冷静な" },
+  { en: "outstanding", ja: "傑出した／目立った／未払いの" },
+  { en: "faith", ja: "信頼／信仰" },
+  { en: "bond", ja: "きずな／債券／接着・結びつけるもの" },
+  { en: "kidnap", ja: "誘拐する" },
+  { en: "allowance", ja: "手当て／小遣い／許容量" },
+  { en: "province", ja: "（国の）州・県／分野" },
+  { en: "loyalty", ja: "忠誠心／愛着" },
+  { en: "noticeable", ja: "目立つ／はっきりわかる" },
+  { en: "sector", ja: "部門／分野／（社会・経済の）セクター" },
+  { en: "highlight", ja: "強調する／ハイライト／見どころ" },
+  { en: "gender", ja: "性別（社会的な性）" },
+  { en: "enthusiastic", ja: "熱心な／熱中している" },
+  { en: "technically", ja: "技術的に／厳密に言えば" },
+  { en: "recognition", ja: "認識／評価・承認" },
+  { en: "firsthand", ja: "直接の／じかに" },
+  { en: "overestimate", ja: "過大評価する" },
+  { en: "consistency", ja: "一貫性／（液体の）かたさ・濃さ" },
+  { en: "eligible", ja: "資格のある／適格な" },
+  { en: "intermediate", ja: "中級の／中間の" },
+  { en: "deserve", ja: "～に値する／～して当然だ" },
+  { en: "invaluable", ja: "非常に貴重な／計り知れない価値のある" },
+  { en: "latitude", ja: "緯度／自由裁量の幅" },
+  { en: "tense", ja: "緊張した／張りつめた／（文法の）時制" },
+  { en: "outlet", ja: "はけ口／コンセント／販売店" },
+  { en: "compassion", ja: "思いやり／同情" },
+  { en: "returnee", ja: "帰国者／帰還者" },
+  { en: "offspring", ja: "子孫／子ども" },
+  { en: "debris", ja: "がれき／破片" },
+  { en: "peer", ja: "仲間／同年代の人" },
+  { en: "script", ja: "台本／手書き文字・原稿" },
+  { en: "convention", ja: "慣習／大会・集会／協定" },
+  { en: "discipline", ja: "規律／しつけ／学問分野" },
+  { en: "notable", ja: "注目すべき／顕著な／著名人" },
+  { en: "buildup", ja: "増加／蓄積／盛り上がり" },
+  { en: "acceptance", ja: "受け入れ／合格・受諾" },
+  { en: "outset", ja: "初め／最初" },
+  { en: "poll", ja: "世論調査／投票（数）" },
+  { en: "longevity", ja: "長寿／寿命の長さ" },
+  { en: "mortgage", ja: "住宅ローン／抵当" },
+  { en: "acclaim", ja: "絶賛（する）／賞賛" },
+  { en: "criterion", ja: "（判断の）基準" },
+  { en: "comprehensive", ja: "包括的な／総合的な" },
+  { en: "spell", ja: "つづる／期間／魔法" },
+  { en: "disband", ja: "解散する" },
+  { en: "excel", ja: "優れている／秀でる" },
+  { en: "leftover", ja: "残り物／食べ残し" },
+  { en: "prerequisite", ja: "前提条件／必須条件" },
+  { en: "humiliate", ja: "恥をかかせる／屈辱を与える" },
+  { en: "temper", ja: "気質／気分／怒り／和らげる" },
+  { en: "soar", ja: "急上昇する／空高く舞い上がる" },
+  { en: "rigorous", ja: "厳格な／厳密な" },
+  { en: "strenuous", ja: "骨の折れる／激しい" },
+  { en: "premise", ja: "前提／敷地" },
+  { en: "outlive", ja: "～より長生きする／～より長く持つ" },
+  { en: "expenditure", ja: "支出／出費" },
+  { en: "impersonal", ja: "人間味のない／非人格的な" },
+  { en: "speculation", ja: "推測／投機" },
+  { en: "fall back on", ja: "～ ～に頼る／～を当てにする" },
+  { en: "hold off", ja: "延期する／引き延ばす／（敵などを）食い止める" },
+  { en: "rule out", ja: "～を除外する／可能性を否定する" },
+  { en: "fall for", ja: "～ ～にだまされる／～に夢中になる" },
+  { en: "miss out", ja: "逃す／（機会などに）乗り遅れる" },
+  { en: "come down with", ja: "～ ～（病気）にかかる" },
+  { en: "shake up", ja: "動揺させる／大改革を起こす" },
+  { en: "hold out", ja: "持ちこたえる／（希望などを）抱き続ける" },
+  { en: "let up", ja: "弱まる／おさまる" },
+  { en: "call for", ja: "～ ～を要求する／～を必要とする" },
+  { en: "come into", ja: "～ ～を相続する／（状態に）入る" },
+  { en: "dispose of", ja: "～ ～を処分する／始末する" },
+  { en: "chip in", ja: "お金を出し合う／協力する" },
+  { en: "stick with", ja: "～ ～を続ける／～から離れない" },
+  { en: "go for", ja: "～ ～を選ぶ／～を狙う／～が好きだ" },
+  { en: "make off with", ja: "～ ～を盗んで逃げる" },
+  { en: "cover for", ja: "～ ～の代わりをする／～をかばう" },
+  { en: "bring on", ja: "引き起こす（病気・結果など）" },
+  { en: "stick around", ja: "その場にとどまる／うろうろする" },
+  { en: "fall on", ja: "～ ～に襲いかかる／（視線・責任などが）～に向く" },
+  { en: "catch on", ja: "流行る／理解する" },
+  { en: "set off", ja: "出発する／引き起こす／作動させる" },
+  { en: "win over", ja: "味方に引き入れる／説得してこちら側にする" },
+  { en: "fall through", ja: "失敗に終わる／だめになる" },
+  { en: "track down", ja: "突き止める／探し出す" },
+  { en: "sell out", ja: "売り切れる／（人・主義などを）裏切る" },
+  { en: "drag on", ja: "だらだら長引く" },
+  { en: "die down", ja: "おさまる／静まる" },
+  { en: "break down", ja: "故障する／（交渉などが）決裂する／打ちひしがれる" },
+  { en: "make up", ja: "仲直りする／～をでっち上げる／メイクする／構成する" },
+  { en: "call off", ja: "中止する／取りやめる" },
+  { en: "live up to", ja: "～ ～（期待・基準）に応える" },
+  { en: "bring up", ja: "育てる／（話題を）持ち出す" },
+  { en: "sum up", ja: "要約する／まとめる" },
+  { en: "split up", ja: "別れる／分裂する" },
+  { en: "stick up for", ja: "～ ～を（堂々と）擁護する／かばう" },
+  { en: "step down", ja: "辞任する／身を引く" },
+  { en: "give out", ja: "配る／発する／（力などが）尽きる" },
+  { en: "burn out", ja: "燃え尽きる／疲れ果てる／使い物にならなくなる" },
+  { en: "rough up", ja: "乱暴に扱う／殴る・痛めつける" },
+  { en: "draw on", ja: "～ ～を活用する／～に頼る・基づく" },
+  { en: "back off", ja: "一歩引く／手を引く／後ずさりする" },
+  { en: "hold back", ja: "抑える／隠す／ためらう" },
+  { en: "knock down", ja: "打ち倒す／値下げする" },
+  { en: "round up", ja: "かき集める／一斉検挙する" },
+  { en: "see through", ja: "～ ～を見抜く／～を最後までやり通す" },
+  { en: "map out", ja: "綿密に計画する" },
+  { en: "bring out", ja: "発売する／引き出す／明らかにする" },
+  { en: "feel for", ja: "～ ～に同情する／～を手探りで探す" },
+  { en: "pile in", ja: "どっと押し寄せる／どかどか入り込む" },
+  { en: "wrap up", ja: "終える／包む／（仕事などを）締めくくる" },
+  { en: "pass off", ja: "～のふりをする／（出来事が）済む・終わる" },
+  { en: "take in", ja: "理解する／騙す／受け入れる／取り込む" },
+  { en: "leave off", ja: "やめる／中断する" },
+  { en: "jump at", ja: "～ ～に飛びつく／～を喜んで受ける" },
+  { en: "kick off", ja: "開始する／（試合などが）始まる" },
+  { en: "grow out of", ja: "～ ～から卒業する／～が原因で生じる" },
+  { en: "dish out", ja: "どんどん与える／配る／（批判などを）浴びせる" },
+  { en: "cut back on", ja: "～ ～を削減する／節約する" },
+  { en: "make up for", ja: "～ ～を埋め合わせる／償う" },
+  { en: "go over", ja: "～ ～をよく調べる／見直す／復習する" },
+  { en: "give away", ja: "ただであげる／（秘密などを）ばらす" },
+  { en: "keep up", ja: "続ける／遅れずについていく" },
+  { en: "come along", ja: "一緒に来る／うまく進む" },
+  { en: "add up to", ja: "～ 総計～になる／結局～ということになる" },
+  { en: "point to", ja: "～ ～を指し示す／～を示唆する" },
+  { en: "settle down", ja: "落ち着く／定住する／身を固める" },
+  { en: "dry up", ja: "干上がる／枯れる／（話すことがなくなって）黙る" },
+  { en: "straighten out", ja: "整理する／解決する／まっすぐにする" },
+  { en: "set aside", ja: "取っておく／～を無視する／脇に置く" },
+  { en: "turn in", ja: "提出する／（～を）引き渡す／寝る（アメリカ口語）" },
+  { en: "hang onto", ja: "～ ～を手放さない／しっかり持っている" },
+  { en: "tear down", ja: "取り壊す／破壊する" },
+  { en: "shape up", ja: "きちんとする／（状況が）まともになる" },
+  { en: "set out to do", ja: "～しようと着手する／～するつもりで始める" },
+  { en: "cover up", ja: "隠す／もみ消す" },
+  { en: "turn away", ja: "追い返す／そらす・背ける" },
+  { en: "put in", ja: "差し込む／（時間・労力などを）費やす／申し込む" },
+  { en: "get into", ja: "～ ～に夢中になる／～に入る／～（仕事・学校）に入る" },
+  { en: "act on", ja: "～ ～に基づいて行動する／～に作用する" },
+  { en: "kick back", ja: "くつろぐ／リラックスする／（賄賂などを）キックバックとして渡す" },
+  { en: "stem from", ja: "～ ～から生じる／～に由来する" },
+  { en: "stir up", ja: "かき立てる／（感情・問題）を引き起こす" },
+  { en: "push for", ja: "～ ～を強く求める・推進する" },
+  { en: "carry away", ja: "（be carried away）夢中になる／我を忘れさせる" },
+  { en: "throw up", ja: "吐く／（問題などを）引き起こす" },
+  { en: "set down", ja: "書き留める／降ろす／定める" },
+  { en: "endear A to B A", ja: "をBにとって好ましい存在にする" },
+  { en: "pull over", ja: "（車が）路肩に寄せて止まる／車を寄せさせる" },
+  { en: "live on", ja: "～ ～で生活する／～を常食とする／～に頼って生きる" },
+  { en: "drag out", ja: "長引かせる／だらだら続ける" },
+  { en: "come down to", ja: "～ 結局～ということになる／要は～だ" },
+  { en: "blow up", ja: "爆発する／かんかんに怒る／（写真などを）拡大する" },
+  { en: "pass up", ja: "見送る／（機会などを）逃す・見逃す" },
+  { en: "see about doing", ja: "～することを手配する／～のことを考えておく" },
+  { en: "branch out", ja: "（事業・活動の）範囲を広げる／分野を広げる" },
+  { en: "wind up", ja: "最後に～という結果になる／終える／（ねじを）巻く" },
+  { en: "relate to", ja: "～ ～に関係する／～に共感する" },
+  { en: "tighten up", ja: "引き締める／厳しくする" },
+  { en: "spring up", ja: "急に現れる／にわかに生じる" },
+  { en: "contend with", ja: "～ ～と戦う／～に対処する" },
+  { en: "tune in", ja: "（ラジオ・番組などに）チャンネルを合わせる／注意を向ける" },
+  { en: "measure up to", ja: "～ ～に見合う／～に匹敵する" },
+  { en: "check up on", ja: "～ ～を調べる／様子を確認する" },
+  { en: "turn around", ja: "向きを変える／好転する／立て直す" },
+  { en: "want for", ja: "～ ～が不足している／～を欠いている" },
+  { en: "go astray", ja: "道に迷う／それる／悪い方向に行く" },
+  { en: "cross out", ja: "線を引いて消す" },
+  { en: "mess with", ja: "～ ～に手出しする／～をいじる／～にちょっかいを出す" },
+  { en: "speak for", ja: "～ ～を代表して話す／～の代弁をする" },
+  { en: "head off to", ja: "～ ～へ向かう／～に出発する" },
+  { en: "buy out", ja: "買い取る／（権利などを）全部買う" },
+  { en: "spell out", ja: "一つひとつ詳しく説明する／はっきり述べる" },
+  { en: "break away from", ja: "～ ～から離れる／～から脱却する" },
+  { en: "pull in", ja: "（車・電車が）到着する／（人・金などを）引き寄せる・稼ぐ" },
+  { en: "talk A into doing A", ja: "を説得して～させる" },
+  { en: "count for", ja: "～ ～の価値がある／～の割合を占める" },
+  { en: "wrestle with", ja: "～ ～に苦闘する／～と格闘する（問題・感情など）" },
+  { en: "kick around", ja: "ぶらぶらする／（案などを）あれこれ検討する" },
+  { en: "happen on", ja: "～ ～に偶然出くわす・見つける" },
+  { en: "give over", ja: "譲り渡す／任せる／やめる" },
+  { en: "bounce back", ja: "立ち直る／回復する" },
+  { en: "stop up", ja: "ふさぐ／詰まらせる" },
+  { en: "bet on", ja: "～ ～に賭ける／～を当てにする" },
+  { en: "get around", ja: "あちこち動き回る／うまく切り抜ける・回避する" },
+  { en: "fall off", ja: "落ちる／減少する" },
+  { en: "round out", ja: "仕上げて完全なものにする／締めくくる" },
+  { en: "pay off", ja: "報われる／（借金を）完済する" },
+  { en: "go by", ja: "通り過ぎる／（時間が）たつ／～という名で通る" },
+  { en: "bear with", ja: "～ ～に辛抱する／我慢して付き合う" },
+  { en: "go along with", ja: "～ ～に同調する／～に賛成する" },
+  { en: "touch on", ja: "～ ～に軽く触れる／簡単に言及する" },
+  { en: "come before", ja: "～ ～より先に来る／～の前に立ちはだかる・優先される" },
+  { en: "phase out", ja: "段階的に廃止する" },
+  { en: "tune up", ja: "調整する／音合わせをする" },
+  { en: "head out", ja: "出かける／出発する" },
+  { en: "come off", ja: "うまくいく／取れる・はがれる" },
+  { en: "put forth", ja: "提示する／（力・能力を）発揮する" },
+  { en: "branch off", ja: "分岐する／枝分かれする" },
+  { en: "hang around (", ja: "～) （～で）ぶらぶらする／うろつく" },
+  { en: "narrow down", ja: "絞り込む" },
+  { en: "spring from", ja: "～ ～から生じる／～に由来する" },
+  { en: "fill in for", ja: "～ ～の代わりを務める" },
+  { en: "adhere to", ja: "～ ～に従う／～を守る／～にくっつく" },
+  { en: "settle for", ja: "～ やむなく～で手を打つ／～で我慢する" },
+  { en: "catch up on", ja: "～ ～に追いつく／たまった～を片付ける" },
+  { en: "get down to", ja: "～ ～に本腰を入れて取りかかる" },
+  { en: "put forward", ja: "提案する／推薦する" },
+  { en: "lay down", ja: "置く／（規則・条件を）定める" },
+  { en: "set in", ja: "（季節・悪天候・傾向などが）始まる／定着する" },
+  { en: "fall away", ja: "減る／はがれ落ちる／離れていく" },
+  { en: "sit by", ja: "何もせず傍観する" },
+  { en: "eat up", ja: "食べ尽くす／（時間・お金などを）食う" },
+  { en: "burn off", ja: "燃やして取り除く／（脂肪などを）燃焼させる" },
+  { en: "cling to", ja: "～ ～にしがみつく／～に固執する" },
+  { en: "pull off", ja: "うまくやり遂げる／引きはがす" },
+  { en: "go at", ja: "～ ～に襲いかかる／～に熱心に取り組む" },
+  { en: "get at", ja: "～ ～に達する／～の意味をつかむ／～をほのめかす" },
+  { en: "come through", ja: "切り抜ける／（約束どおり）うまくやり遂げる" },
+  { en: "turn out", ja: "判明する／（結果として）～になる／（人が）集まる" },
+  { en: "be drawn into", ja: "～ ～に引き込まれる／～に巻き込まれる" },
+  { en: "blow over", ja: "（嵐・スキャンダルなどが）収まる／鎮まる" },
+  { en: "shove aside", ja: "脇に押しやる／無視する" },
+  { en: "attend to", ja: "～ ～の世話をする／～に注意を向ける／～を処理する" },
+  { en: "back down", ja: "引き下がる／取り消す・撤回する" },
+  { en: "pull through", ja: "（病気・危機などを）切り抜ける／回復する" },
+  { en: "stand down", ja: "身を引く／辞任する／待機を解く" },
+  { en: "give off", ja: "（光・熱・においなどを）発する" },
+  { en: "play up", ja: "大げさに扱う／強調する／（子ども・体などが）手を焼かせる" },
+  { en: "do away with", ja: "～ ～を廃止する／～をなくす" },
+  { en: "take on", ja: "引き受ける／雇う／（性質・様相を）帯びる／戦う" },
+  { en: "hand off", ja: "手渡す／引き継ぐ" },
+  { en: "bank on", ja: "～ ～を当てにする／頼りにする" },
+  { en: "make out", ja: "理解する／判別する／（書類などを）作成する" },
+  { en: "call on", ja: "～ ～を訪ねる／～に頼む／～に発言を求める" },
+  { en: "sink in", ja: "（意味などが）だんだん分かってくる／染み込む" },
+  { en: "brush off", ja: "払いのける／相手にしない／無視する" },
+  { en: "get away with", ja: "～ ～しても罰を受けない／うまくごまかす" },
+  { en: "back up", ja: "後退する／支援する／バックアップを取る" },
+  { en: "draw up", ja: "（文書などを）作成する／（車が）止まる" },
+  { en: "roll up", ja: "巻き上げる／丸める／（車などで）やってくる" },
+  { en: "run through", ja: "～ ～にざっと目を通す／～をすばやく確認する／～を使い果たす" },
+  { en: "build up", ja: "築き上げる／徐々に増やす" },
+  { en: "turn down", ja: "断る／音量・温度などを下げる" },
+  { en: "let down", ja: "がっかりさせる／下におろす" },
+  { en: "count on", ja: "～ ～を当てにする／頼りにする" },
+  { en: "get by", ja: "なんとかやっていく／（生活などを）切り抜ける" },
+  { en: "lay off", ja: "解雇する／（～するのを）やめる" },
+  { en: "opt for", ja: "～ ～を選ぶ" },
+  { en: "wear off", ja: "（痛み・効果などが）薄れる／消える" },
+  { en: "wash away", ja: "洗い流す／押し流す" },
+  { en: "give in", ja: "屈する／譲歩する／（宿題などを）提出する" },
+  { en: "make over", ja: "作り変える／改造する／譲渡する" },
+  { en: "sign out", ja: "署名して退出する／サインアウトする" },
+  { en: "wave off", ja: "手を振って見送る／（提案・申し出などを）断る" },
+  { en: "try out", ja: "試してみる／試用する／オーディションを受ける" },
+  { en: "stumble on", ja: "～ ～を偶然見つける" },
+  { en: "talk up", ja: "ほめちぎる／宣伝する" },
+  { en: "scoop up", ja: "すくい上げる／すばやく拾い集める" },
+  { en: "go through with", ja: "～ ～を最後までやり遂げる" },
+  { en: "pick over", ja: "しげしげと調べる／選り分ける" },
+  { en: "scale down", ja: "規模を縮小する" },
+  { en: "lift off", ja: "（ロケットなどが）打ち上がる／離陸する" },
+  { en: "hold down", ja: "抑える／維持する（仕事・費用など）" },
+  { en: "clean out", ja: "きれいに片づける／中身を一掃する／（お金を）巻き上げる" },
+  { en: "air out", ja: "換気する／風を通す" },
+  { en: "look out for", ja: "～ ～に気をつける／～を気にかける・見守る" },
+  { en: "grow into", ja: "～ 成長して～になる／～に発展する" },
+  { en: "close in", ja: "迫る／近づく／取り囲む" },
+  { en: "step up", ja: "強化する／増やす／一歩前に出る" },
+  { en: "cut in", ja: "割り込む／口を挟む／（機械などが）作動し始める" },
+  { en: "look down on", ja: "～ ～を見下す／軽蔑する" },
+  { en: "pass out", ja: "気を失う／配る" },
+  { en: "slip on", ja: "さっと身につける／滑って上に乗る" },
+  { en: "play out", ja: "展開する／進行して終わる／使い尽くす" },
+  { en: "pull back", ja: "引き戻す／撤退する" },
+  { en: "skim over", ja: "ざっと目を通す／上をかすめて通る" },
+  { en: "tell on", ja: "～ ～にこたえる（疲れなどが出る）／～の悪事を告げ口する" },
+  { en: "smooth over", ja: "なだめて丸く収める／（問題・対立を）和らげる" },
+  { en: "pack up", ja: "荷造りする／片付けて立ち去る／（機械が）壊れて動かなくなる" },
+  { en: "tuck in", ja: "押し込む／（子どもを）布団に入れて寝かせる／たくさん食べる（英）" },
+  { en: "wash down", ja: "（飲み物で）流し込む／水で洗い流す" },
+  { en: "go under", ja: "沈む／（会社などが）倒産する" },
+  { en: "turn over", ja: "ひっくり返す／回転させる／引き渡す" },
+  { en: "tip over", ja: "ひっくり返る／ひっくり返す" },
+  { en: "press for", ja: "～ ～を強く求める／迫る" },
+  { en: "stand over", ja: "～ ～のそばに立って見張る／監督する" },
+  { en: "touch up", ja: "仕上げをする／手直しする" },
+  { en: "get in on", ja: "～ ～に参加する／～に乗っかる" },
+  { en: "put through", ja: "（電話を）つなぐ／～を経験させる／やり遂げさせる" },
+  { en: "shut out", ja: "締め出す／遮断する／（スポーツで）完封する" },
+  { en: "face off", ja: "対決する／対峙する" },
+  { en: "pick through", ja: "～ ～の中から選り分ける／つついて探す" },
+  { en: "drive off", ja: "追い払う／車で立ち去る" },
+  { en: "pass for", ja: "～ ～と見なされる／～として通用する" },
+  { en: "hold over", ja: "延期する／持ち越す" },
+  { en: "run down", ja: "疲れ果てさせる／（車が人を）はねる／電池が切れる／～をけなす／～を見つけ出す" },
+  { en: "slip by", ja: "（時間などが）いつの間にか過ぎる" },
+  { en: "put up with", ja: "～ ～を我慢する／耐える" },
+  { en: "pin down", ja: "突き止める／はっきりさせる／（人に）白黒つけさせる" },
+  { en: "rub in", ja: "こすり込む／（嫌なことを）しつこく持ち出して傷つける" },
+  { en: "clear out", ja: "片づけて出て行く／立ち去る" },
+  { en: "doze off", ja: "うとうとする／うたた寝する" },
+  { en: "take up", ja: "始める／（時間・場所を）取る／引き受ける" },
+  { en: "drive out", ja: "追い出す／追い払う" },
+  { en: "set up", ja: "設置する／設立する／準備する" },
+  { en: "act up", ja: "（子ども・機械などが）問題を起こす／調子が悪くなる" },
+  { en: "run out", ja: "尽きる／使い果たす" },
+  { en: "single out", ja: "一人（1つ）だけ選び出す／指名する" },
+  { en: "break up", ja: "別れる／解散する／砕く" },
+  { en: "deal in", ja: "～ ～を商う／～を扱う" },
+  { en: "break out", ja: "（戦争・火事・病気などが）起こる／勃発する／逃亡する" },
+  { en: "water down", ja: "水で薄める／（表現などを）弱める" },
+  { en: "pass on", ja: "手渡す／伝える／（人が）亡くなる" },
+  { en: "fall apart", ja: "バラバラになる／（精神的に）崩れる" },
+  { en: "settle in", ja: "新しい環境に慣れる／落ち着く" },
+  { en: "step out", ja: "外出する／少し席を外す" },
+  { en: "mark down", ja: "値下げする／書き留める" },
+  { en: "break in on", ja: "～ ～（の話・活動）に割り込む／邪魔をする" },
+  { en: "sit in on", ja: "～ ～に出席する／傍聴する" },
+  { en: "buy up", ja: "買い占める" },
+  { en: "size up", ja: "評価する／見きわめる" },
+  { en: "let off", ja: "降ろす／（爆竹などを）鳴らす／（罰などを）軽くする・見逃す" },
+  { en: "mark out", ja: "線を引いて区切る／区別して示す" },
+  { en: "feed off", ja: "～ ～から糧を得る／～に依存して利益を得る" },
+  { en: "flag down", ja: "（車・タクシーなどを）合図して止める" },
+  { en: "rise above", ja: "～ ～を克服する／～を超越する" },
+  { en: "figure on", ja: "～ ～を当てにする／～を見込む・予想する" },
+  { en: "hold up", ja: "遅らせる／（強盗などで）襲う／持ちこたえる" },
+  { en: "tell off", ja: "きつく叱る／ガミガミ言う" },
+  { en: "live down", ja: "（過去の失敗・恥などを）時間をかけて忘れさせる" },
+  { en: "feel out", ja: "探りを入れる／相手の気持ち・考えを探る" },
+  { en: "hammer out", ja: "（議論して）たたき上げる／まとめ上げる" },
+  { en: "throw off", ja: "投げ捨てる／振り払う／（病気などから）早く回復する" },
+  { en: "pass over", ja: "～を昇進から外す／～を無視する・見過ごす" },
+  { en: "pull up", ja: "（車などが）止まる／引き抜く・引き上げる" },
+  { en: "pass down", ja: "伝える／受け継がせる" },
+  { en: "come by", ja: "～ ～を手に入れる／～のそばを通る" },
+  { en: "take to", ja: "～ ～が好きになる／～を習慣にする／～に逃げ込む" },
+  { en: "head off", ja: "阻止する／先回りして止める／出発する" },
+  { en: "cough up", ja: "しぶしぶ（金などを）払う／（痰などを）咳と一緒に出す" },
+  { en: "stop over", ja: "途中で一泊する／途中下車する" },
+  { en: "drive up", ja: "車で行く／（価格などを）引き上げる" },
+  { en: "follow up", ja: "続けて行う／追跡調査する" },
+  { en: "level off", ja: "横ばいになる／落ち着く" },
+  { en: "deal out", ja: "分配する／配る" },
+  { en: "stick by", ja: "～ ～のそばを離れない／～を見捨てない・支持し続ける" },
+  { en: "show up", ja: "現れる／姿を見せる／目立つ" },
+  { en: "write back", ja: "返事を書く／返信する" },
+  { en: "stack up", ja: "積み重なる／（比較して）見劣りしない・する" },
+  { en: "tuck away", ja: "しまい込む／隠して取っておく" },
+  { en: "crack up", ja: "大笑いする／（精神的に）参る・おかしくなる" },
+  { en: "rip off", ja: "ぼったくる／～を盗む" },
+  { en: "scratch out", ja: "ひっかいて消す／なんとか書く・なんとか生計を立てる" },
+  { en: "whip up", ja: "手早く作る／（感情などを）あおり立てる" },
+  { en: "rack up", ja: "（勝利・損失・得点などを）重ねる／獲得する" },
+  { en: "shove off", ja: "出て行く／船出する" },
+  { en: "bottom out", ja: "下げ止まる／底を打つ" },
+  { en: "nod off", ja: "こっくりする／うとうと眠ってしまう" },
+  { en: "send for", ja: "～ ～を呼びにやる／～を取り寄せる" },
+  { en: "stay off", ja: "～ ～を避ける／～に近寄らない・口にしない" },
+  { en: "act out", ja: "行動で表す／問題行動をする" },
+  { en: "fix up", ja: "手配する／修理する／整える" },
+  { en: "carry through", ja: "やり遂げる／実行し通す" },
+  { en: "roll in", ja: "どっと押し寄せる／続々と届く・入ってくる" },
+  { en: "answer for", ja: "～ ～に責任を負う／～を保証する" },
+  { en: "stand up to", ja: "～ ～に立ち向かう／～に耐える" },
+  { en: "free up", ja: "空ける／解放する" },
+  { en: "weigh on", ja: "～ ～にのしかかる／～の心を重くする" },
+  { en: "tie up", ja: "縛る／（予定などで）ふさぐ／提携する" },
+  { en: "grow on", ja: "～ ～の心にだんだんと深くなる／～がだんだん好きにならせる" },
+  { en: "let out", ja: "放す／漏らす／（服を）出して大きくする" },
+  { en: "lock A in B A", ja: "をBの中に閉じ込める" },
+  { en: "watch over", ja: "～ ～を見守る／監視する" },
+  { en: "blast off", ja: "（ロケットなどが）打ち上がる／発射する" },
+  { en: "go back on", ja: "～ （約束・言葉などを）破る／裏切る" },
+  { en: "lay into", ja: "～ ～を激しく非難する／殴りかかる" },
+  { en: "force down", ja: "（無理に）飲み込む／抑え込む（価格など）" },
+  { en: "bring off", ja: "やり遂げる／成功させる" },
+  { en: "pile up", ja: "積み重なる／たまる" },
+  { en: "ease into", ja: "～ ～に徐々に慣れさせる／自然に入っていく" },
+  { en: "break off", ja: "急にやめる／関係を断つ／折れる" },
+  { en: "hang on", ja: "～ ～にしがみつく／～にかかっている" },
+  { en: "fall under", ja: "～ ～の影響下に入る／～の部類に入る" },
+  { en: "send out for", ja: "～ （出前などを）～に注文する" },
+  { en: "fire up", ja: "奮い立たせる／エンジンなどを始動させる／怒らせる" },
+  { en: "check off", ja: "チェックを入れる／一つずつ確認する" },
+  { en: "gear up", ja: "準備する／準備させる" },
+  { en: "derive from", ja: "～ ～に由来する／～から引き出す" },
+  { en: "dream up", ja: "思いつく／でっち上げる" },
+  { en: "carry over", ja: "持ち越す／繰り越される" },
+  { en: "get on with", ja: "～ ～とうまくやる／～をどんどん進める" },
+  { en: "turn to", ja: "～ ～に頼る／～に取りかかる" },
+  { en: "make do with", ja: "～ ～で間に合わせる" },
+  { en: "kick in", ja: "（効き目などが）出始める／（お金を）出し合う／蹴り込んで壊す" },
+  { en: "pitch in", ja: "協力する／力を貸す" },
+  { en: "species", ja: "種（しゅ）" },
+  { en: "mammal", ja: "哺乳類" },
+  { en: "primate", ja: "霊長類" },
+  { en: "reptile", ja: "爬虫類" },
+  { en: "vertebrate", ja: "脊椎動物" },
+  { en: "reproduction", ja: "繁殖／再生" },
+  { en: "mating", ja: "交尾／つがいになること" },
+  { en: "hibernation", ja: "冬眠" },
+  { en: "carnivore", ja: "肉食動物" },
+  { en: "herbivore", ja: "草食動物" },
+  { en: "ape", ja: "類人猿" },
+  { en: "rhinoceros", ja: "サイ" },
+  { en: "camel", ja: "ラクダ" },
+  { en: "donkey", ja: "ロバ" },
+  { en: "mule", ja: "ラバ" },
+  { en: "ram", ja: "雄ヒツジ" },
+  { en: "elk", ja: "ヘラジカ／アメリカアカシカなど" },
+  { en: "reindeer", ja: "トナカイ" },
+  { en: "canine", ja: "イヌ科の動物" },
+  { en: "bark", ja: "吠える／木の皮" },
+  { en: "hare", ja: "ノウサギ" },
+  { en: "lynx", ja: "オオヤマネコ" },
+  { en: "lizard", ja: "トカゲ" },
+  { en: "crocodile", ja: "ワニ" },
+  { en: "hump", ja: "こぶ（ラクダなどの）" },
+  { en: "burrow", ja: "巣穴／穴を掘る" },
+  { en: "owl", ja: "フクロウ" },
+  { en: "vulture", ja: "ハゲタカ" },
+  { en: "parrot", ja: "オウム" },
+  { en: "sparrow", ja: "スズメ" },
+  { en: "gull", ja: "カモメ" },
+  { en: "mosquito", ja: "蚊" },
+  { en: "termite", ja: "シロアリ" },
+  { en: "moth", ja: "蛾" },
+  { en: "caterpillar", ja: "イモムシ／毛虫" },
+  { en: "earthworm", ja: "ミミズ" },
+  { en: "salmon", ja: "サケ" },
+  { en: "tuna", ja: "マグロ" },
+  { en: "squid", ja: "イカ" },
+  { en: "eel", ja: "ウナギ" },
+  { en: "turtle", ja: "カメ" },
+  { en: "oyster", ja: "カキ（牡蠣）" },
+  { en: "blossom", ja: "（木の）花／開花" },
+  { en: "pollen", ja: "花粉" },
+  { en: "thorn", ja: "とげ" },
+  { en: "pine", ja: "マツ" },
+  { en: "maple", ja: "カエデ／モミジ" },
+  { en: "hemp", ja: "麻" },
+  { en: "holly", ja: "ヒイラギ" },
+  { en: "walnut", ja: "クルミ" },
+  { en: "cactus", ja: "サボテン" },
+  { en: "fungus", ja: "菌類／キノコ類" },
+  { en: "moss", ja: "コケ" },
+  { en: "mold", ja: "カビ" },
+  { en: "algae", ja: "藻類" },
+  { en: "organism", ja: "有機体／生物" },
+  { en: "organ", ja: "器官／オルガン" },
+  { en: "abnormality", ja: "異常／異常性" },
+  { en: "stroke", ja: "脳卒中／発作／一打ち" },
+  { en: "cancer", ja: "がん" },
+  { en: "leprosy", ja: "ハンセン病／らい病" },
+  { en: "measles", ja: "はしか" },
+  { en: "scurvy", ja: "壊血病" },
+  { en: "diabetes", ja: "糖尿病" },
+  { en: "appetite", ja: "食欲／欲求" },
+  { en: "obesity", ja: "肥満" },
+  { en: "malnutrition", ja: "栄養失調" },
+  { en: "indigestion", ja: "消化不良" },
+  { en: "metabolism", ja: "代謝" },
+  { en: "diarrhea", ja: "下痢" },
+  { en: "anorexia", ja: "拒食症／食欲不振" },
+  { en: "protein", ja: "タンパク質" },
+  { en: "inflammation", ja: "炎症" },
+  { en: "injury", ja: "けが／負傷" },
+  { en: "arthritis", ja: "関節炎" },
+  { en: "blister", ja: "水ぶくれ／まめ" },
+  { en: "impairment", ja: "障害／機能低下" },
+  { en: "fever", ja: "熱／発熱" },
+  { en: "pulse", ja: "脈拍" },
+  { en: "sneeze", ja: "くしゃみ" },
+  { en: "ward", ja: "病棟／区画（行政区）" },
+  { en: "surgery", ja: "手術／外科" },
+  { en: "endocrine", ja: "内分泌（の）" },
+  { en: "coma", ja: "昏睡状態" },
+  { en: "eyesight", ja: "視力" },
+  { en: "circadian rhythm", ja: "概日リズム／体内時計" },
+  { en: "diagnosis", ja: "診断" },
+  { en: "prescription", ja: "処方箋" },
+  { en: "pharmacy", ja: "薬局／薬学" },
+  { en: "vaccine", ja: "ワクチン" },
+  { en: "antibiotic", ja: "抗生物質" },
+  { en: "hypodermic", ja: "皮下注射（の）" },
+  { en: "painkiller", ja: "鎮痛剤" },
+  { en: "first aid", ja: "応急手当" },
+  { en: "pregnancy", ja: "妊娠" },
+  { en: "infertility", ja: "不妊" },
+  { en: "childbirth", ja: "出産" },
+  { en: "sperm", ja: "精子" },
+  { en: "gene", ja: "遺伝子" },
+  { en: "amputee", ja: "手足を切断された人" },
+  { en: "immunity", ja: "免疫" },
+  { en: "infection", ja: "感染" },
+  { en: "parasite", ja: "寄生虫／寄生生物" },
+  { en: "germ", ja: "病原菌／ばい菌" },
+  { en: "microbe", ja: "微生物" },
+  { en: "virus", ja: "ウイルス" },
+  { en: "bacterium", ja: "バクテリア／細菌" },
+  { en: "skull", ja: "頭蓋骨" },
+  { en: "spine", ja: "背骨／脊柱" },
+  { en: "rib", ja: "あばら骨" },
+  { en: "nostril", ja: "鼻の穴" },
+  { en: "jaw", ja: "あご" },
+  { en: "thigh", ja: "太もも" },
+  { en: "wrist", ja: "手首" },
+  { en: "ankle", ja: "足首" },
+  { en: "intestine", ja: "腸" },
+  { en: "kidney", ja: "腎臓" },
+  { en: "liver", ja: "肝臓" },
+  { en: "spleen", ja: "脾臓" },
+  { en: "vein", ja: "静脈" },
+  { en: "artery", ja: "動脈" },
+  { en: "cell", ja: "細胞" },
+  { en: "nerve", ja: "神経" },
+  { en: "neuron", ja: "ニューロン／神経細胞" },
+  { en: "fiber", ja: "繊維／（食物の）食物繊維" },
+  { en: "reflex", ja: "反射" },
+  { en: "insomnia", ja: "不眠症" },
+  { en: "anxiety", ja: "不安" },
+  { en: "depression", ja: "うつ病／憂うつ" },
+  { en: "manic", ja: "躁状態の／異常にハイな" },
+  { en: "addiction", ja: "依存症／中毒" },
+  { en: "trance", ja: "トランス状態／恍惚状態" },
+  { en: "ecosystem", ja: "生態系" },
+  { en: "deforestation", ja: "森林伐採" },
+  { en: "logging", ja: "伐採業／木材伐採" },
+  { en: "reforestation", ja: "再植林" },
+  { en: "pasture", ja: "牧草地" },
+  { en: "greenhouse effect", ja: "温室効果" },
+  { en: "tropical rain forest", ja: "熱帯雨林" },
+  { en: "fossil fuel", ja: "化石燃料" },
+  { en: "carbon dioxide", ja: "二酸化炭素" },
+  { en: "carbon offset", ja: "カーボン・オフセット（排出量相殺）" },
+  { en: "renewable energy", ja: "再生可能エネルギー" },
+  { en: "radiation", ja: "放射線／放射" },
+  { en: "hydropower", ja: "水力発電" },
+  { en: "solar power", ja: "太陽光発電" },
+  { en: "biodiesel", ja: "バイオディーゼル" },
+  { en: "acid rain", ja: "酸性雨" },
+  { en: "Antarctica", ja: "南極大陸" },
+  { en: "biodiversity", ja: "生物多様性" },
+  { en: "coral reef", ja: "サンゴ礁" },
+  { en: "overfishing", ja: "乱獲" },
+  { en: "poacher", ja: "密猟者" },
+  { en: "conservationist", ja: "自然保護活動家" },
+  { en: "pollute", ja: "汚染する" },
+  { en: "pollutant", ja: "汚染物質" },
+  { en: "dumping", ja: "不法投棄／投げ捨て" },
+  { en: "landfill", ja: "埋立地／ゴミ埋立処分場" },
+  { en: "soil", ja: "土壌／土" },
+  { en: "organic", ja: "有機の／有機栽培の" },
+  { en: "compost", ja: "堆肥" },
+  { en: "fertilizer", ja: "肥料" },
+  { en: "pesticide", ja: "農薬／殺虫剤" },
+  { en: "harvest", ja: "収穫（する）" },
+  { en: "cereal", ja: "穀物／シリアル" },
+  { en: "wheat", ja: "小麦" },
+  { en: "soybean", ja: "大豆" },
+  { en: "mineral", ja: "鉱物／ミネラル" },
+  { en: "limestone", ja: "石灰岩" },
+  { en: "quartz", ja: "石英" },
+  { en: "crystal", ja: "結晶／水晶" },
+  { en: "continent", ja: "大陸" },
+  { en: "equator", ja: "赤道" },
+  { en: "tropic", ja: "回帰線／熱帯地方" },
+  { en: "volcano", ja: "火山" },
+  { en: "ash", ja: "灰" },
+  { en: "wetland", ja: "湿地" },
+  { en: "seabed", ja: "海底" },
+  { en: "inland", ja: "内陸の" },
+  { en: "bay", ja: "湾" },
+  { en: "ground water", ja: "地下水" },
+  { en: "gravity", ja: "重力／引力" },
+  { en: "subzero", ja: "氷点下の" },
+  { en: "rainfall", ja: "降雨量／雨" },
+  { en: "drizzle", ja: "霧雨" },
+  { en: "frost", ja: "霜／冷え込み" },
+  { en: "breeze", ja: "そよ風" },
+  { en: "gale", ja: "強風" },
+  { en: "tornado", ja: "竜巻" },
+  { en: "flood", ja: "洪水" },
+  { en: "wildfire", ja: "山火事／野火" },
+  { en: "astronomer", ja: "天文学者" },
+  { en: "galaxy", ja: "銀河" },
+  { en: "Mercury", ja: "水星" },
+  { en: "Venus", ja: "金星" },
+  { en: "Mars", ja: "火星" },
+  { en: "Jupiter", ja: "木星" },
+  { en: "Saturn", ja: "土星" },
+  { en: "Uranus", ja: "天王星" },
+  { en: "Neptune", ja: "海王星" },
+  { en: "Pluto", ja: "冥王星" },
+  { en: "aerospace", ja: "航空宇宙（産業）" },
+  { en: "spacecraft", ja: "宇宙船" },
+  { en: "astronaut", ja: "宇宙飛行士" },
+  { en: "atmosphere", ja: "大気／雰囲気" },
+  { en: "orbit", ja: "軌道／周回軌道を回る" },
+  { en: "asteroid", ja: "小惑星" },
+  { en: "comet", ja: "彗星" },
+  { en: "meteorite", ja: "隕石" },
+  { en: "solstice", ja: "至（夏至・冬至）" },
+  { en: "ion", ja: "イオン" },
+  { en: "liquid", ja: "液体／液体の" },
+  { en: "metallurgy", ja: "冶金学／金属加工" },
+  { en: "element", ja: "元素／要素" },
+  { en: "molecule", ja: "分子" },
+  { en: "hydrogen", ja: "水素" },
+  { en: "oxygen", ja: "酸素" },
+  { en: "nitrogen", ja: "窒素" },
+  { en: "carbon", ja: "炭素" },
+  { en: "arsenic", ja: "ヒ素" },
+  { en: "bronze", ja: "青銅" },
+  { en: "copper", ja: "銅" },
+  { en: "phosphorus", ja: "リン" },
+  { en: "sulfur", ja: "硫黄" },
+  { en: "acid", ja: "酸" },
+  { en: "fluoride", ja: "フッ化物" },
+  { en: "petroleum", ja: "石油" },
+  { en: "resin", ja: "樹脂" },
+  { en: "sulfuric acid", ja: "硫酸" },
+  { en: "zinc", ja: "亜鉛" },
+  { en: "antioxidant", ja: "抗酸化物質" },
+  { en: "rectangle", ja: "長方形" },
+  { en: "square", ja: "正方形／四角形" },
+  { en: "cone", ja: "円すい" },
+  { en: "radius", ja: "半径" },
+  { en: "diameter", ja: "直径" },
+  { en: "equation", ja: "方程式" },
+  { en: "infinity", ja: "無限" },
+  { en: "cyberspace", ja: "サイバースペース／仮想空間" },
+  { en: "decode", ja: "解読する／暗号を解く" },
+  { en: "thermostat", ja: "温度調節器／サーモスタット" },
+  { en: "laptop", ja: "ノートパソコン" },
+  { en: "sonar", ja: "ソナー（水中音波探知機）" },
+  { en: "electrode", ja: "電極" },
+  { en: "canal", ja: "運河／水路" },
+  { en: "sewer", ja: "下水道" },
+  { en: "fountain", ja: "噴水" },
+  { en: "clog", ja: "詰まらせる／詰まる" },
+  { en: "plumbing", ja: "配管設備／水道工事" },
+  { en: "janitor", ja: "用務員／管理人" },
+  { en: "highway", ja: "幹線道路／高速道路" },
+  { en: "bypass", ja: "バイパス" },
+  { en: "intersection", ja: "交差点" },
+  { en: "aircraft", ja: "航空機" },
+  { en: "aviation", ja: "航空（術）" },
+  { en: "license", ja: "免許／許可証" },
+  { en: "locomotive", ja: "機関車" },
+  { en: "mileage", ja: "走行距離／燃費" },
+  { en: "navigate", ja: "航行する／道案内する" },
+  { en: "runway", ja: "滑走路" },
+  { en: "shuttle", ja: "シャトル便／往復バス・電車など" },
+  { en: "timetable", ja: "時刻表" },
+  { en: "toll-free", ja: "通話料無料の／無料通行の" },
+  { en: "surcharge", ja: "追加料金" },
+  { en: "federation", ja: "連盟／連邦" },
+  { en: "Congress", ja: "（米国などの）議会" },
+  { en: "Senate", ja: "上院" },
+  { en: "majority", ja: "多数派／過半数" },
+  { en: "embassy", ja: "大使館" },
+  { en: "ambassador", ja: "大使" },
+  { en: "diplomat", ja: "外交官" },
+  { en: "commander", ja: "司令官／指揮官" },
+  { en: "bomber", ja: "爆撃機／爆弾犯" },
+  { en: "weaponry", ja: "兵器類" },
+  { en: "arsenal", ja: "兵器庫／武器の蓄え" },
+  { en: "pact", ja: "協定／条約" },
+  { en: "territory", ja: "領土／領域" },
+  { en: "refugee", ja: "難民" },
+  { en: "monetary", ja: "通貨の／金銭の" },
+  { en: "devalue", ja: "価値を下げる／通貨の切り下げをする" },
+  { en: "minting", ja: "造幣／硬貨を作ること" },
+  { en: "inflation", ja: "インフレ／物価上昇" },
+  { en: "gross domestic product", ja: "国内総生産（GDP）" },
+  { en: "rating", ja: "格付け／評価" },
+  { en: "courthouse", ja: "裁判所の建物" },
+  { en: "innocence", ja: "無罪／無実" },
+  { en: "imprisonment", ja: "投獄／監禁" },
+  { en: "probation", ja: "保護観察／執行猶予" },
+  { en: "informant", ja: "情報提供者／密告者" },
+  { en: "robbery", ja: "強盗（罪）" },
+  { en: "trafficking", ja: "不正取引／密売・人身売買" },
+  { en: "gangster", ja: "ギャング" },
+  { en: "smuggler", ja: "密輸業者" },
+  { en: "poverty", ja: "貧困" },
+  { en: "brainwashing", ja: "洗脳" },
+  { en: "manufacturer", ja: "製造業者／メーカー" },
+  { en: "retailer", ja: "小売業者" },
+  { en: "auction", ja: "オークション／競売" },
+  { en: "output", ja: "生産高／出力" },
+  { en: "prototype", ja: "試作品／原型" },
+  { en: "monopoly", ja: "独占（企業）" },
+  { en: "questionnaire", ja: "アンケート（用紙）" },
+  { en: "respondent", ja: "回答者" },
+  { en: "conference", ja: "会議／大会" },
+  { en: "pavilion", ja: "展示館／パビリオン" },
+  { en: "CEO", ja: "最高経営責任者" },
+  { en: "auditor", ja: "会計監査人／監査官" },
+  { en: "workshop", ja: "講習会／作業場" },
+  { en: "internship", ja: "インターンシップ／就業体験" },
+  { en: "bulletin board", ja: "掲示板" },
+  { en: "adhesive", ja: "接着剤／粘着性の" },
+  { en: "paycheck", ja: "給料（の小切手）" },
+  { en: "pension", ja: "年金" },
+  { en: "recreation", ja: "レクリエーション／気晴らし" },
+  { en: "union", ja: "組合／労働組合" },
+  { en: "unemployment", ja: "失業（状態）" },
+  { en: "dinosaur", ja: "恐竜" },
+  { en: "evolution", ja: "進化" },
+  { en: "archaeologist", ja: "考古学者" },
+  { en: "excavation", ja: "発掘（作業）" },
+  { en: "ancient", ja: "古代の／古い" },
+  { en: "remains", ja: "遺物／遺跡／遺骸" },
+  { en: "shipwreck", ja: "難破船／沈没船" },
+  { en: "mummy", ja: "ミイラ" },
+  { en: "millennium", ja: "千年（紀）" },
+  { en: "monarch", ja: "君主／国王" },
+  { en: "ancestor", ja: "祖先" },
+  { en: "throne", ja: "王位／玉座" },
+  { en: "aristocrat", ja: "貴族" },
+  { en: "tyrant", ja: "暴君" },
+  { en: "warrior", ja: "戦士" },
+  { en: "peasant", ja: "小作農／農民" },
+  { en: "piracy", ja: "海賊行為／著作権侵害" },
+  { en: "settler", ja: "入植者／開拓者" },
+  { en: "slaughter", ja: "大量虐殺／屠殺" },
+  { en: "dagger", ja: "短剣" },
+  { en: "cemetery", ja: "墓地" },
+  { en: "graveyard", ja: "墓場" },
+  { en: "tomb", ja: "墓／墓碑" },
+  { en: "catacomb", ja: "地下墓地" },
+  { en: "coffin", ja: "棺" },
+  { en: "monument", ja: "記念碑／モニュメント" },
+  { en: "worship", ja: "礼拝する／崇拝（する）" },
+  { en: "morality", ja: "道徳／倫理観" },
+  { en: "sermon", ja: "説教／説法" },
+  { en: "sin", ja: "罪" },
+  { en: "archbishop", ja: "大司教" },
+  { en: "bishop", ja: "司教" },
+  { en: "priest", ja: "司祭／神父／聖職者" },
+  { en: "chapel", ja: "礼拝堂" },
+  { en: "choir", ja: "合唱団／聖歌隊" },
+  { en: "missionary", ja: "宣教師" },
+  { en: "pilgrim", ja: "巡礼者" },
+  { en: "publication", ja: "出版物／出版" },
+  { en: "myth", ja: "神話／作り話" },
+  { en: "proverb", ja: "ことわざ" },
+  { en: "stopover", ja: "途中降機／途中滞在" },
+  { en: "safari", ja: "サファリ旅行／（アフリカの）狩猟旅行" },
+  { en: "atlas", ja: "地図帳" },
+  { en: "aroma", ja: "よい香り／アロマ" },
+  { en: "artistry", ja: "芸術性／技巧" },
+  { en: "auditorium", ja: "講堂／ホール" },
+  { en: "scenery", ja: "景色／舞台装置" },
+  { en: "panorama", ja: "パノラマ／全景" },
+  { en: "pillar", ja: "柱／支柱" },
+  { en: "carving", ja: "彫刻" },
+  { en: "plaster", ja: "しっくい／石膏／ばんそうこう（英）" },
+  { en: "collage", ja: "コラージュ" },
+  { en: "masterpiece", ja: "傑作／名作" },
+  { en: "patron", ja: "後援者／ひいき客" },
+  { en: "graffiti", ja: "落書き（アート）" },
+  { en: "recital", ja: "リサイタル／独奏会" },
+  { en: "finale", ja: "フィナーレ／最終楽章・最後の場面" },
+  { en: "rehearsal", ja: "リハーサル／通し練習" },
+  { en: "debut", ja: "デビュー／初舞台" },
+  { en: "vandalism", ja: "故意の破壊行為" },
+  { en: "pageant", ja: "華やかな行列／ショー・コンテスト" },
+  { en: "fiction", ja: "フィクション／小説" },
+  { en: "parody", ja: "パロディー／風刺的な模倣" },
+  { en: "prologue", ja: "序幕／前口上" },
+  { en: "paradox", ja: "逆説／一見矛盾した事実" },
+  { en: "metaphor", ja: "隠喩／比喩表現" },
+  { en: "undergraduate", ja: "学部生／大学生（学士課程）" },
+  { en: "doctorate", ja: "博士号" },
+  { en: "dormitory", ja: "寮" },
+  { en: "nursery", ja: "保育園／苗床" },
+  { en: "curriculum", ja: "カリキュラム／教育課程" },
+  { en: "bilingual", ja: "二言語を話す／バイリンガルの" },
+  { en: "sentence", ja: "文／判決" },
+  { en: "phrase", ja: "句／言い回し" },
+  { en: "pronunciation", ja: "発音" },
+  { en: "adjective", ja: "形容詞" },
+  { en: "martial arts", ja: "武道／格闘技" },
+  { en: "referee", ja: "審判員／レフェリー" },
+  { en: "gymnastics", ja: "体操競技／体操" },
+  { en: "stamina", ja: "持久力／スタミナ" }
+];
+/* =========================
+   Utils
+========================= */
+const $ = (id) => document.getElementById(id);
+
+const LS = {
+  get(key, fallback){
+    try{
+      const v = localStorage.getItem(key);
+      return v == null ? fallback : JSON.parse(v);
+    }catch{ return fallback; }
+  },
+  set(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch{}
+  }
+};
+
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+/* =========================
+   Voice utility（英語音声選択）
+========================= */
+function pickEnglishVoice(){
+  const voices = speechSynthesis.getVoices() || [];
+  return (
+    voices.find(v => v.lang === "en-US" && /Alex/i.test(v.name)) ||
+    voices.find(v => v.lang === "en-US") ||
+    voices.find(v => v.lang.startsWith("en-"))
+  ) || null;
+}
+
+let cachedEnglishVoice = null;
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => {
+    cachedEnglishVoice = pickEnglishVoice();
+  };
+}
+
+const toInt = (v, fallback) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.trunc(n) : fallback;
+};
+const escapeHtml = (s) => String(s ?? "")
+  .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+  .replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
+/* =========================
+   Elements
+========================= */
+const pageTitle = $("pageTitle");
+const progressEl = $("progress");
+const wordTextEl = $("wordText");
+const meaningEl = $("meaning");
+const wordNumHeader = $("wordNumHeader");
+
+const nextBtn = $("nextBtn");
+const resetBtn = $("resetBtn");
+const clearWrongBtn = $("clearWrongBtn");
+
+const wrongOnlyToggle = $("wrongOnlyToggle");
+const wrongCount = $("wrongCount");
+
+const missBox = $("missBox");
+const missToggle = $("missToggle");
+
+const autoBtn = $("autoBtn");
+const audioToggle = $("audioToggle");
+const themeToggle = $("themeToggle");
+const orderToggle = $("orderToggle");
+
+const rangeFrom = $("rangeFrom");
+const rangeTo = $("rangeTo");
+
+const wheelOpenBtn = $("wheelOpenBtn");
+const speakBtn = $("speakBtn");
+
+const rateRange = $("rateRange");
+const rateLabel = $("rateLabel");
+
+const autoEnMsInput = $("autoEnMs");
+const autoJaMsInput = $("autoJaMs");
+const autoTimeResetBtn = $("autoTimeResetBtn");
+
+const wakeBadge = $("wakeBadge");
+const wakeDot = $("wakeDot");
+const wakeText = $("wakeText");
+
+/* wheel */
+const wheelOverlay = $("wheelOverlay");
+const wheelCloseBtn = $("wheelCloseBtn");
+const wheelSearchInput = $("wheelSearchInput");
+const wheelClearSearchBtn = $("wheelClearSearchBtn");
+const wheelList = $("wheelList");
+const wheelViewport = $("wheelViewport");
+const wheelJumpBtn = $("wheelJumpBtn");
+const wheelHint = $("wheelHint");
+
+/* =========================
+   State
+   - APPごとのlocalStorage衝突を避けるため title をキー化
+========================= */
+const APP_ID  = (document.title || "vocab").replace(/\s+/g, "_");
+const APP_KEY = `ei_idiom_state_v3__${APP_ID}`;
+
+const state = {
+  idx: 0,
+  orderRandom: false,
+  audioOn: true,
+  dark: false,
+
+  wrongSet: {},      // { realIndex: true }
+  wrongOnly: false,
+
+  rangeFrom: 1,
+  rangeTo: VOCAB.length,
+
+  shuffled: [],      // 実index配列（範囲＆復習で作る）
+  started: false,
+  phase: 0,          // 0:英/出題, 1:日/答え
+
+  rate: 1.0,
+
+  autoOn: false,
+  autoEnMs: 1500,
+  autoJaMs: 1000,
+
+  vocabLen: VOCAB.length
+};
+
+function loadState(){
+  const saved = LS.get(APP_KEY, null);
+  if(!saved) return;
+
+  const b = (k, t) => (typeof saved[k] === t);
+  if(b("idx","number")) state.idx = saved.idx;
+  if(b("orderRandom","boolean")) state.orderRandom = saved.orderRandom;
+  if(b("audioOn","boolean")) state.audioOn = saved.audioOn;
+  if(b("dark","boolean")) state.dark = saved.dark;
+  if(saved.wrongSet && typeof saved.wrongSet === "object") state.wrongSet = saved.wrongSet;
+  if(b("wrongOnly","boolean")) state.wrongOnly = saved.wrongOnly;
+
+  if(b("rangeFrom","number")) state.rangeFrom = saved.rangeFrom;
+  if(b("rangeTo","number")) state.rangeTo = saved.rangeTo;
+
+  if(Array.isArray(saved.shuffled)) state.shuffled = saved.shuffled;
+
+  if(b("started","boolean")) state.started = saved.started;
+  if(b("phase","number")) state.phase = saved.phase;
+
+  if(b("rate","number")) state.rate = saved.rate;
+
+  if(b("autoOn","boolean")) state.autoOn = saved.autoOn;
+  if(b("autoEnMs","number")) state.autoEnMs = saved.autoEnMs;
+  if(b("autoJaMs","number")) state.autoJaMs = saved.autoJaMs;
+
+  /* 語数が違うアプリ/更新なら安全に初期化 */
+  if(typeof saved.vocabLen === "number" && saved.vocabLen !== VOCAB.length){
+    state.idx = 0;
+    state.started = false;
+    state.phase = 0;
+    state.wrongSet = {};
+    state.wrongOnly = false;
+    state.rangeFrom = 1;
+    state.rangeTo = VOCAB.length;
+    state.shuffled = [];
+  }
+
+  state.vocabLen = VOCAB.length;
+}
+
+function saveState(){
+  LS.set(APP_KEY, state);
+}
+
+/* =========================
+   Order / Range
+========================= */
+function inRangeIndices(){
+  const a = clamp(toInt(state.rangeFrom, 1), 1, VOCAB.length);
+  const b = clamp(toInt(state.rangeTo, VOCAB.length), 1, VOCAB.length);
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const arr = [];
+  for(let i = lo - 1; i <= hi - 1; i++) arr.push(i);
+  return arr;
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildOrder(){
+  const base = inRangeIndices();
+  const pool = state.wrongOnly ? base.filter(i => state.wrongSet[i]) : base;
+
+  if(pool.length === 0){
+    state.shuffled = [];
+    state.idx = 0;
+    return;
+  }
+  state.shuffled = state.orderRandom ? shuffle(pool) : pool;
+  state.idx = 0;
+}
+
+function currentRealIndex(){
+  if(state.shuffled.length === 0) return null;
+  return state.shuffled[clamp(state.idx, 0, state.shuffled.length - 1)];
+}
+
+function syncRangeConstraints(){
+  rangeFrom.max = String(state.rangeTo);
+  rangeTo.min   = String(state.rangeFrom);
+
+  rangeFrom.value = String(state.rangeFrom);
+  rangeTo.value   = String(state.rangeTo);
+}
+
+/* =========================
+   Speech
+========================= */
+function speak(text){
+  if(!state.audioOn) return;
+  if(!("speechSynthesis" in window)) return;
+
+  try{ speechSynthesis.cancel(); }catch(e){}
+
+  // ★ iPad対策：まだ取れてなければ毎回拾い直す
+  if(!cachedEnglishVoice){
+    cachedEnglishVoice = pickEnglishVoice();
+  }
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = clamp(Number(state.rate) || 1.0, 0.6, 1.4);
+
+  if (cachedEnglishVoice) u.voice = cachedEnglishVoice;
+
+  speechSynthesis.speak(u);
+}
+
+
+
+function speakCurrent(){
+  const real = currentRealIndex();
+  if(real == null) return;
+  speak(VOCAB[real].en);
+}
+
+/* =========================
+   Wake Lock
+========================= */
+let wakeLockSentinel = null;
+let wakeKeepAliveTimer = 0;
+
+function setWakeUI(on, reason){
+  wakeBadge.classList.toggle("show", !!state.autoOn);
+  wakeDot.classList.toggle("on", !!on);
+  wakeDot.classList.toggle("off", !on);
+  wakeText.textContent = on ? "Wake: ON" : "Wake: OFF";
+  if(reason && state.autoOn) wakeBadge.title = reason;
+}
+
+async function requestWakeLock(){
+  setWakeUI(false, "WakeLockを取得中…");
+  try{
+    if("wakeLock" in navigator && navigator.wakeLock?.request){
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      setWakeUI(true, "WakeLock: Screen Wake Lock APIで維持中");
+
+      wakeLockSentinel.addEventListener("release", () => {
+        wakeLockSentinel = null;
+        if(state.autoOn && document.visibilityState === "visible"){
+          requestWakeLock().catch(()=>{});
+        }else{
+          setWakeUI(false, "WakeLock: OFF");
+        }
+      });
+      return;
+    }
+  }catch{}
+
+  /* iPhone Safari等のフォールバック（擬似 keep-alive） */
+  clearInterval(wakeKeepAliveTimer);
+  wakeKeepAliveTimer = setInterval(() => { void Date.now(); }, 25_000);
+  setWakeUI(false, "このブラウザはWakeLock非対応の可能性があります（iPhone Safari等）。Auto中は時々画面をタップすると維持しやすいです。");
+}
+
+async function releaseWakeLock(){
+  try{ if(wakeLockSentinel) await wakeLockSentinel.release(); }catch{}
+  wakeLockSentinel = null;
+
+  if(wakeKeepAliveTimer){
+    clearInterval(wakeKeepAliveTimer);
+    wakeKeepAliveTimer = 0;
+  }
+  setWakeUI(false, "WakeLock: OFF");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if(!state.autoOn) return;
+  if(document.visibilityState === "visible"){
+    requestWakeLock().catch(()=>{});
+  }
+});
+
+/* =========================
+   Render / UI
+========================= */
+function updateAutoBtn(){
+  autoBtn.textContent = state.autoOn ? "⏸ Auto" : "▶︎ Auto";
+}
+
+function updateTopUI(){
+  const total = state.shuffled.length;
+  const cur = (!state.started || !total) ? 0 : (state.idx + 1);
+  progressEl.textContent = `${cur} / ${total}`;
+
+  const real = currentRealIndex();
+  wordNumHeader.textContent = (!state.started || real == null) ? "" : String(real + 1);
+
+  wrongOnlyToggle.checked = !!state.wrongOnly;
+  orderToggle.textContent = state.orderRandom ? "🔀" : "🔢";
+  audioToggle.textContent = state.audioOn ? "🔊" : "🔇";
+  themeToggle.textContent = state.dark ? "🌙" : "☀️";
+
+  /* 復習カウント：範囲内の復習数 */
+  const base = inRangeIndices();
+  const cnt = base.filter(i => state.wrongSet[i]).length;
+  wrongCount.textContent = `(${cnt})`;
+
+  rateRange.value = String(state.rate);
+  rateLabel.textContent = `${state.rate.toFixed(1)}x`;
+
+  autoEnMsInput.value = String(state.autoEnMs);
+  autoJaMsInput.value = String(state.autoJaMs);
+
+  syncRangeConstraints();
+  updateAutoBtn();
+}
+
+function render(){
+  pageTitle.textContent = document.title;
+
+  const real = currentRealIndex();
+  updateTopUI();
+
+  if(real != null){
+    missToggle.checked = !!state.wrongSet[real];
+  }
+
+  if(real == null){
+    wordTextEl.textContent = "リストが空です";
+    meaningEl.textContent = "範囲を広げるか、「復習」をOFFにするか、復習リストを登録してね";
+    nextBtn.textContent = "はじめる";
+    state.started = false;
+    state.phase = 0;
+    missBox.classList.remove("show");
+    missToggle.checked = false;
+    saveState();
+    return;
+  }
+
+  if(!state.started){
+    wordTextEl.textContent = "Ready Steady GO!";
+    meaningEl.textContent = "";
+    nextBtn.textContent = "はじめる";
+    missBox.classList.remove("show");
+    missToggle.checked = false;
+    saveState();
+    return;
+  }
+
+  const item = VOCAB[real];
+  wordTextEl.textContent = item.en;
+
+if(state.phase === 0){
+  meaningEl.textContent = "";
+  nextBtn.textContent = "日本語訳を確認（答え合わせ）";
+}else{
+  meaningEl.textContent = item.ja;
+  nextBtn.textContent = "正解だったかな？ 次の単語へ！";
+}
+
+/* ★ 常時表示 */
+missBox.classList.add("show");
+
+/* ★ チェック状態は常に現在の単語に同期 */
+missToggle.checked = !!state.wrongSet[real];
+
+
+  saveState();
+}
+
+/* =========================
+   Manual controls
+========================= */
+let autoTimer = 0;
+
+function stopAuto(){
+  state.autoOn = false;
+  if(autoTimer) clearTimeout(autoTimer);
+  autoTimer = 0;
+  updateAutoBtn();
+  saveState();
+  releaseWakeLock().catch(()=>{});
+}
+
+function startOrAdvance(){
+  stopAuto();
+
+  const real = currentRealIndex();
+  if(real == null){ render(); return; }
+
+  if(!state.started){
+    state.started = true;
+    state.phase = 0;
+    render();
+    speakCurrent();
+    return;
+  }
+
+  if(state.phase === 0){
+    state.phase = 1;
+    render();
+    return;
+  }
+
+  state.idx = (state.idx >= state.shuffled.length - 1) ? 0 : state.idx + 1;
+  state.phase = 0;
+  render();
+  speakCurrent();
+}
+
+function hardReset(){
+  stopAuto();
+  state.idx = 0;
+  state.started = false;
+  state.phase = 0;
+  buildOrder();
+  render();
+}
+
+function clearWrong(){
+  stopAuto();
+  state.wrongSet = {};
+  state.idx = 0;
+  state.started = false;
+  state.phase = 0;
+  buildOrder();
+  render();
+}
+
+function applyRangeFromInputs(){
+  stopAuto();
+
+  let from = clamp(toInt(rangeFrom.value, 1), 1, VOCAB.length);
+  let to   = clamp(toInt(rangeTo.value, VOCAB.length), 1, VOCAB.length);
+
+  /* ルール：from > to を許さない */
+  if(from > to) from = to;
+
+  state.rangeFrom = from;
+  state.rangeTo   = to;
+
+  buildOrder();
+  state.started = false;
+  state.phase = 0;
+  render();
+}
+
+/* =========================
+   Auto
+========================= */
+function scheduleAuto(ms){
+  if(autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(autoTick, ms);
+}
+
+function startAuto(){
+  const real = currentRealIndex();
+  if(real == null) return;
+
+  state.autoOn = true;
+  updateAutoBtn();
+  saveState();
+
+  requestWakeLock().catch(()=>{});
+  setWakeUI(!!wakeLockSentinel, wakeBadge.title);
+
+  autoTick();
+}
+
+function autoTick(){
+  if(!state.autoOn) return;
+
+  const real = currentRealIndex();
+  if(real == null){
+    stopAuto();
+    render();
+    return;
+  }
+
+  if(!state.started){
+    state.started = true;
+    state.phase = 0;
+    render();
+    speakCurrent();
+    scheduleAuto(state.autoEnMs);
+    return;
+  }
+
+  if(state.phase === 0){
+    state.phase = 1;
+    render();
+    scheduleAuto(state.autoJaMs);
+    return;
+  }
+
+  state.idx = (state.idx >= state.shuffled.length - 1) ? 0 : state.idx + 1;
+  state.phase = 0;
+  render();
+  speakCurrent();
+  scheduleAuto(state.autoEnMs);
+}
+
+/* Auto時間UI */
+function sanitizeMs(v, min, max, fallback){
+  const n = Number(v);
+  if(!Number.isFinite(n)) return fallback;
+  return clamp(Math.round(n), min, max);
+}
+
+/* =========================
+   Wheel (Search)
+   - 範囲内(＋復習ONなら復習内)だけ候補にする
+========================= */
+let wheelFiltered = [];
+let wheelActiveIndex = 0;
+let wheelSnapTimer = 0;
+
+function wheelCandidateIndices(){
+  const base = inRangeIndices();
+  return state.wrongOnly ? base.filter(i => state.wrongSet[i]) : base;
+}
+function wheelMatch(q, item){
+  if(!q) return true;
+  const s = q.toLowerCase();
+  return (item.en || "").toLowerCase().includes(s) || (item.ja || "").toLowerCase().includes(s);
+}
+
+function updateWheelHint(){
+  const total = wheelFiltered.length;
+  wheelHint.textContent = (total === 0) ? "該当なし" : `${total}件`;
+}
+
+function wheelUpdateActiveClass(){
+  const items = wheelList.querySelectorAll(".wheelItem");
+  items.forEach((li, idx) => li.classList.toggle("isActive", idx === wheelActiveIndex));
+}
+
+function wheelScrollToIndex(i, smooth){
+  const items = wheelList.querySelectorAll(".wheelItem");
+  if(!items.length) return;
+
+  const idx = clamp(i, 0, items.length - 1);
+  const target = items[idx];
+
+  const top = target.offsetTop + (target.offsetHeight / 2) - (wheelViewport.clientHeight / 2);
+  wheelViewport.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+
+  wheelActiveIndex = idx;
+  wheelUpdateActiveClass();
+}
+
+function wheelPickNearest(){
+  const items = wheelList.querySelectorAll(".wheelItem");
+  if(!items.length) return 0;
+
+  const centerY = wheelViewport.scrollTop + wheelViewport.clientHeight / 2;
+  let best = 0, bestDist = Infinity;
+
+  items.forEach((el, i) => {
+    const y = el.offsetTop + el.offsetHeight / 2;
+    const d = Math.abs(y - centerY);
+    if(d < bestDist){ bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function wheelSnap(){
+  wheelScrollToIndex(wheelPickNearest(), true);
+}
+
+function renderWheelItems(){
+  wheelList.innerHTML = "";
+  wheelFiltered.forEach((v, idx) => {
+    const li = document.createElement("li");
+    li.className = "wheelItem";
+    li.dataset.index = String(idx);
+    li.innerHTML = `
+      <div class="wheelItemInner">
+        <div class="num">${v.i + 1}</div>
+        <div>
+          <div class="main">${escapeHtml(v.en)}</div>
+          <span class="ja">${escapeHtml(v.ja)}</span>
+        </div>
+      </div>
+    `;
+    wheelList.appendChild(li);
+  });
+
+  wheelActiveIndex = clamp(wheelActiveIndex, 0, Math.max(0, wheelFiltered.length - 1));
+  wheelUpdateActiveClass();
+}
+
+function rebuildWheelList(){
+  const q = (wheelSearchInput.value || "").trim();
+  const candidates = wheelCandidateIndices();
+
+  wheelFiltered = candidates
+    .map(i => ({ ...VOCAB[i], i }))
+    .filter(v => wheelMatch(q, v));
+
+  wheelActiveIndex = 0;
+  renderWheelItems();
+  updateWheelHint();
+  wheelViewport.scrollTop = 0;
+
+  requestAnimationFrame(() => wheelScrollToIndex(0, false));
+}
+
+function openWheel(){
+  stopAuto();
+  wheelOverlay.classList.add("show");
+  wheelOverlay.setAttribute("aria-hidden", "false");
+  wheelSearchInput.value = "";
+  wheelActiveIndex = 0;
+  rebuildWheelList();
+  setTimeout(()=>wheelSearchInput.focus(), 50);
+}
+function closeWheel(){
+  wheelOverlay.classList.remove("show");
+  wheelOverlay.setAttribute("aria-hidden", "true");
+}
+function wheelJumpToSelected(){
+  stopAuto();
+  if(wheelFiltered.length === 0) return;
+
+  const picked = wheelFiltered[wheelActiveIndex];
+  if(!picked) return;
+
+  const pos = state.shuffled.indexOf(picked.i);
+  if(pos < 0){
+    wheelHint.textContent = "この単語は現在の範囲にありません（範囲を広げてください）";
+    return;
+  }
+
+  state.idx = pos;
+  state.started = true;
+  state.phase = 0;
+  render();
+  closeWheel();
+}
+
+/* =========================
+   Events
+========================= */
+nextBtn.addEventListener("click", startOrAdvance);
+resetBtn.addEventListener("click", hardReset);
+clearWrongBtn.addEventListener("click", clearWrong);
+
+autoBtn.addEventListener("click", () => {
+  if(state.autoOn) stopAuto();
+  else startAuto();
+});
+
+wrongOnlyToggle.addEventListener("change", () => {
+  stopAuto();
+  state.wrongOnly = wrongOnlyToggle.checked;
+  buildOrder();
+  state.started = false;
+  state.phase = 0;
+  render();
+});
+
+missToggle.addEventListener("change", () => {
+  const real = currentRealIndex();
+  if(real == null) return;
+
+  if(missToggle.checked) state.wrongSet[real] = true;
+  else delete state.wrongSet[real];
+
+  render(); // count更新も含める
+});
+
+audioToggle.addEventListener("click", () => {
+  stopAuto();
+  state.audioOn = !state.audioOn;
+  if(!state.audioOn){
+    try{ window.speechSynthesis.cancel(); }catch{}
+  }
+  render();
+});
+
+themeToggle.addEventListener("click", () => {
+  stopAuto();
+  state.dark = !state.dark;
+  document.body.classList.toggle("dark", state.dark);
+  render();
+});
+
+orderToggle.addEventListener("click", () => {
+  stopAuto();
+  state.orderRandom = !state.orderRandom;
+  buildOrder();
+  state.started = false;
+  state.phase = 0;
+  render();
+});
+
+/* range */
+rangeFrom.addEventListener("change", applyRangeFromInputs);
+rangeTo.addEventListener("change", applyRangeFromInputs);
+
+/* rate */
+rateRange.addEventListener("input", () => {
+  state.rate = Number(rateRange.value);
+  rateLabel.textContent = `${state.rate.toFixed(1)}x`;
+  saveState();
+});
+
+/* speak */
+speakBtn.addEventListener("click", () => {
+  stopAuto();
+  const real = currentRealIndex();
+  if(real == null) return;
+  speak(VOCAB[real].en);
+});
+
+/* auto time */
+autoEnMsInput.addEventListener("change", () => {
+  stopAuto();
+  state.autoEnMs = sanitizeMs(autoEnMsInput.value, 200, 10000, 1500);
+  autoEnMsInput.value = String(state.autoEnMs);
+  saveState();
+});
+autoJaMsInput.addEventListener("change", () => {
+  stopAuto();
+  state.autoJaMs = sanitizeMs(autoJaMsInput.value, 200, 20000, 1000);
+  autoJaMsInput.value = String(state.autoJaMs);
+  saveState();
+});
+autoTimeResetBtn.addEventListener("click", () => {
+  stopAuto();
+  state.autoEnMs = 1500;
+  state.autoJaMs = 1000;
+  autoEnMsInput.value = String(state.autoEnMs);
+  autoJaMsInput.value = String(state.autoJaMs);
+  saveState();
+});
+
+/* wheel */
+wheelOpenBtn.addEventListener("click", openWheel);
+wheelCloseBtn.addEventListener("click", closeWheel);
+wheelClearSearchBtn.addEventListener("click", () => { wheelSearchInput.value = ""; rebuildWheelList(); });
+wheelSearchInput.addEventListener("input", rebuildWheelList);
+wheelJumpBtn.addEventListener("click", wheelJumpToSelected);
+
+wheelList.addEventListener("click", (e) => {
+  const li = e.target.closest(".wheelItem");
+  if(!li) return;
+  const idx = parseInt(li.dataset.index || "0", 10);
+  if(!Number.isFinite(idx)) return;
+  wheelScrollToIndex(idx, true);
+});
+
+wheelViewport.addEventListener("scroll", () => {
+  clearTimeout(wheelSnapTimer);
+  wheelSnapTimer = setTimeout(() => {
+    if (wheelOverlay.classList.contains("show")) wheelSnap();
+  }, 140);
+}, { passive:true });
+
+wheelOverlay.addEventListener("click", (e) => { if(e.target === wheelOverlay) closeWheel(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && wheelOverlay.classList.contains("show")) closeWheel(); });
+
+/* =========================
+   Init
+========================= */
+(function init(){
+  rangeFrom.min = "1";
+  rangeTo.min = "1";
+  rangeFrom.max = String(VOCAB.length);
+  rangeTo.max = String(VOCAB.length);
+
+  loadState();
+
+  /* clamp */
+  state.rangeFrom = clamp(toInt(state.rangeFrom, 1), 1, VOCAB.length);
+  state.rangeTo   = clamp(toInt(state.rangeTo, VOCAB.length), 1, VOCAB.length);
+  if(state.rangeFrom > state.rangeTo) state.rangeFrom = state.rangeTo;
+
+  state.rate = clamp(Number(state.rate) || 1.0, 0.6, 1.4);
+  state.autoEnMs = clamp(Number(state.autoEnMs) || 1500, 200, 10000);
+  state.autoJaMs = clamp(Number(state.autoJaMs) || 1000, 200, 20000);
+
+  document.body.classList.toggle("dark", state.dark);
+
+  /* order */
+  if(!Array.isArray(state.shuffled) || state.shuffled.length === 0){
+    buildOrder();
+  }else{
+    const base = new Set(inRangeIndices());
+    const ok = state.shuffled.every(i => base.has(i));
+    if(!ok) buildOrder();
+    state.idx = clamp(state.idx, 0, Math.max(0, state.shuffled.length - 1));
+  }
+
+  /* safety: reloadでAuto勝手に開始しない */
+  state.autoOn = false;
+  if(autoTimer) clearTimeout(autoTimer);
+  autoTimer = 0;
+  setWakeUI(false, "WakeLock: OFF");
+
+  syncRangeConstraints();
+  render();
+
+  // ★ iOS/iPadOS対策：voicesを取得しに行く（空配列対策）
+  if ("speechSynthesis" in window) {
+    cachedEnglishVoice = pickEnglishVoice();
+    try { speechSynthesis.getVoices(); } catch(e) {}
+  }
+})();
+</script>
+</body>
+</html>
